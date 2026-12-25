@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudGuard | DEMO audit · 123456789012</title>
+<style>
+body{max-width:840px;margin:36px auto;padding:0 5%;font:15px/1.55 "Segoe UI",sans-serif;color:#172940;overflow-wrap:anywhere}
+header{border-top:5px solid #00856c}small,b{color:#426073}h1{margin:6px 0}h2{font-size:19px;margin:8px 0}
+section{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}section div{flex:1;border:1px solid #dae4ea;padding:14px;border-radius:10px}
+strong{display:block;font-size:24px}.Critical{color:#bd2046}.High{color:#bb4700}.Medium{color:#8a6200}.Low{color:#245fbe}
+article{border-top:1px solid #ccd6df;break-inside:avoid;padding:18px 0}article p{margin:6px 0}aside{background:#fff0ca;padding:12px}
+</style></head><body>
+<header><p><b>CloudGuard / DEMO · FICTIONAL DATA</b></p>
+<h1>Security configuration audit</h1>
+<p>Account 123456789012 · EC2 ap-south-1 · S3 and IAM account-wide<br>
+2026-12-24T14:53:56.842413+00:00 · 19 resources inventoried · 11 findings</p>
+</header>
+
+<section><div class="Critical">Critical<strong>2</strong></div><div class="High">High<strong>4</strong></div><div class="Medium">Medium<strong>4</strong></div><div class="Low">Low<strong>1</strong></div></section>
+<p>S3 · 5 resources &nbsp; IAM · 6 resources &nbsp; EC2 · 8 resources &nbsp; </p>
+<p>These checks identify configuration risks. Confirm effective permissions, intended public access and network reachability before making changes.</p>
+
+<article><b class="Critical">Critical</b> &nbsp; IAM-04 &nbsp; Role / deploy-runner
+<h2>Wildcard IAM permissions</h2>
+<p><b>Evidence</b> &nbsp; DeployAdmin, statement 1: Allow * on * without conditions</p><p><b>Risk</b> &nbsp; This statement grants broad permissions. Other controls may limit effective access.</p>
+<p><b>Recommended action</b> &nbsp; Review actual usage and narrow actions and resources. Check conditions, boundaries and explicit denies.</p></article>
+
+<article><b class="Critical">Critical</b> &nbsp; S3-01 &nbsp; atlas-prod-exports
+<h2>Public S3 bucket policy</h2>
+<p><b>Evidence</b> &nbsp; AWS classifies this policy as public. RestrictPublicBuckets is off at both levels.</p><p><b>Risk</b> &nbsp; The policy may allow people outside the account to access data.</p>
+<p><b>Recommended action</b> &nbsp; Review the public statements, restrict principals and enable RestrictPublicBuckets.</p></article>
+
+<article><b class="High">High</b> &nbsp; EC2-01 &nbsp; sg-03021cbe245718c20
+<h2>Unrestricted ingress on 5432</h2>
+<p><b>Evidence</b> &nbsp; tcp 5432–5432 from 0.0.0.0/0</p><p><b>Risk</b> &nbsp; The security group allows unrestricted sources. Actual reachability depends on routing and other controls.</p>
+<p><b>Recommended action</b> &nbsp; Remove public CIDRs from this rule. Use trusted security groups, private networks or Session Manager.</p></article>
+
+<article><b class="High">High</b> &nbsp; EC2-01 &nbsp; sg-0af128be245718c90
+<h2>Unrestricted ingress on 22</h2>
+<p><b>Evidence</b> &nbsp; tcp 22–22 from 0.0.0.0/0</p><p><b>Risk</b> &nbsp; The security group allows unrestricted sources. Actual reachability depends on routing and other controls.</p>
+<p><b>Recommended action</b> &nbsp; Remove public CIDRs from this rule. Use trusted security groups, private networks or Session Manager.</p></article>
+
+<article><b class="High">High</b> &nbsp; IAM-03 &nbsp; User / ava.morgan
+<h2>Console user lacks MFA</h2>
+<p><b>Evidence</b> &nbsp; Login profile present, no registered MFA device.</p><p><b>Risk</b> &nbsp; A stolen password could allow console access.</p>
+<p><b>Recommended action</b> &nbsp; Register MFA and require it for console access, or move sign-in to IAM Identity Center.</p></article>
+
+<article><b class="High">High</b> &nbsp; IAM-04 &nbsp; Group / analytics
+<h2>Wildcard IAM permissions</h2>
+<p><b>Evidence</b> &nbsp; DataAccess, statement 1: Allow s3:* on * without conditions</p><p><b>Risk</b> &nbsp; This statement grants broad permissions. Other controls may limit effective access.</p>
+<p><b>Recommended action</b> &nbsp; Review actual usage and narrow actions and resources. Check conditions, boundaries and explicit denies.</p></article>
+
+<article><b class="Medium">Medium</b> &nbsp; EC2-02 &nbsp; i-0f124ab68d70b6fa1
+<h2>IMDSv2 is optional</h2>
+<p><b>Evidence</b> &nbsp; Metadata endpoint enabled, HttpTokens = optional.</p><p><b>Risk</b> &nbsp; Applications can retrieve instance metadata without a session token.</p>
+<p><b>Recommended action</b> &nbsp; Confirm client compatibility, then set the instance metadata option HttpTokens to required.</p></article>
+
+<article><b class="Medium">Medium</b> &nbsp; EC2-03 &nbsp; vol-013582bf6acec1207
+<h2>Unencrypted EBS volume</h2>
+<p><b>Evidence</b> &nbsp; Encrypted = false</p><p><b>Risk</b> &nbsp; Volume data and its snapshots lack EBS encryption at rest.</p>
+<p><b>Recommended action</b> &nbsp; Create an encrypted snapshot copy, restore and validate a replacement volume, then enable default encryption.</p></article>
+
+<article><b class="Medium">Medium</b> &nbsp; S3-03 &nbsp; atlas-prod-exports
+<h2>Incomplete S3 public access protection</h2>
+<p><b>Evidence</b> &nbsp; Disabled at both levels: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets</p><p><b>Risk</b> &nbsp; A future policy or ACL change could make data public.</p>
+<p><b>Recommended action</b> &nbsp; Enable all four Block Public Access settings after reviewing intended public access.</p></article>
+
+<article><b class="Medium">Medium</b> &nbsp; S3-03 &nbsp; atlas-staging
+<h2>Incomplete S3 public access protection</h2>
+<p><b>Evidence</b> &nbsp; Disabled at both levels: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets</p><p><b>Risk</b> &nbsp; A future policy or ACL change could make data public.</p>
+<p><b>Recommended action</b> &nbsp; Enable all four Block Public Access settings after reviewing intended public access.</p></article>
+
+<article><b class="Low">Low</b> &nbsp; S3-04 &nbsp; atlas-archive
+<h2>Bucket versioning is off</h2>
+<p><b>Evidence</b> &nbsp; Versioning: Suspended</p><p><b>Risk</b> &nbsp; Overwritten or deleted objects may be difficult to recover.</p>
+<p><b>Recommended action</b> &nbsp; Enable versioning and define lifecycle rules for older versions.</p></article>
+
+<small>CloudGuard · Audit 26b2339c36c242a49c37939974005bec</small></body></html>

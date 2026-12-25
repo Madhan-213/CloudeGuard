@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudGuard | {{ r.mode|upper }} audit · {{ r.account }}</title>
+<style>
+body{max-width:840px;margin:36px auto;padding:0 5%;font:15px/1.55 "Segoe UI",sans-serif;color:#172940;overflow-wrap:anywhere}
+header{border-top:5px solid #00856c}small,b{color:#426073}h1{margin:6px 0}h2{font-size:19px;margin:8px 0}
+section{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}section div{flex:1;border:1px solid #dae4ea;padding:14px;border-radius:10px}
+strong{display:block;font-size:24px}.Critical{color:#bd2046}.High{color:#bb4700}.Medium{color:#8a6200}.Low{color:#245fbe}
+article{border-top:1px solid #ccd6df;break-inside:avoid;padding:18px 0}article p{margin:6px 0}aside{background:#fff0ca;padding:12px}
+</style></head><body>
+<header><p><b>CloudGuard / {{ 'DEMO · FICTIONAL DATA' if r.mode == 'demo' else 'AWS' }}</b></p>
+<h1>Security configuration audit</h1>
+<p>Account {{ r.account }} · EC2 {{ r.region }} · S3 and IAM account-wide<br>
+{{ r.timestamp }} · {{ r.counts.values()|sum }} resources inventoried · {{ r.findings|length }} findings</p>
+</header>
+{% if r.warnings %}<aside><b>Incomplete coverage</b>
+{% for warning in r.warnings %}<div>{{ warning }}</div>{% endfor %}</aside>{% endif %}
+<section>{% for severity, count in r.severity.items() %}<div class="{{ severity }}">{{ severity }}<strong>{{ count }}</strong></div>{% endfor %}</section>
+<p>{% for service, count in r.counts.items() %}{{ service }} · {{ count }} resources &nbsp; {% endfor %}</p>
+<p>These checks identify configuration risks. Confirm effective permissions, intended public access and network reachability before making changes.</p>
+{% for f in r.findings %}
+<article><b class="{{ f.severity }}">{{ f.severity }}</b> &nbsp; {{ f.code }} &nbsp; {{ f.resource }}
+<h2>{{ f.title }}</h2>
+<p><b>Evidence</b> &nbsp; {{ f.evidence }}</p><p><b>Risk</b> &nbsp; {{ f.risk }}</p>
+<p><b>Recommended action</b> &nbsp; {{ f.remediation }}</p></article>
+{% else %}<p>No findings returned for the resources evaluated.</p>{% endfor %}
+<small>CloudGuard · Audit {{ r.id }}</small></body></html>

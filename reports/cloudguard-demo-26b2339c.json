@@ -1,0 +1,131 @@
+{
+  "id": "26b2339c36c242a49c37939974005bec",
+  "mode": "demo",
+  "account": "123456789012",
+  "region": "ap-south-1",
+  "timestamp": "2026-12-24T14:53:56.842413+00:00",
+  "warnings": [],
+  "counts": {
+    "S3": 5,
+    "IAM": 6,
+    "EC2": 8
+  },
+  "severity": {
+    "Critical": 2,
+    "High": 4,
+    "Medium": 4,
+    "Low": 1
+  },
+  "findings": [
+    {
+      "code": "IAM-04",
+      "service": "IAM",
+      "resource": "Role / deploy-runner",
+      "severity": "Critical",
+      "title": "Wildcard IAM permissions",
+      "evidence": "DeployAdmin, statement 1: Allow * on * without conditions",
+      "risk": "This statement grants broad permissions. Other controls may limit effective access.",
+      "remediation": "Review actual usage and narrow actions and resources. Check conditions, boundaries and explicit denies."
+    },
+    {
+      "code": "S3-01",
+      "service": "S3",
+      "resource": "atlas-prod-exports",
+      "severity": "Critical",
+      "title": "Public S3 bucket policy",
+      "evidence": "AWS classifies this policy as public. RestrictPublicBuckets is off at both levels.",
+      "risk": "The policy may allow people outside the account to access data.",
+      "remediation": "Review the public statements, restrict principals and enable RestrictPublicBuckets."
+    },
+    {
+      "code": "EC2-01",
+      "service": "EC2",
+      "resource": "sg-03021cbe245718c20",
+      "severity": "High",
+      "title": "Unrestricted ingress on 5432",
+      "evidence": "tcp 5432\u20135432 from 0.0.0.0/0",
+      "risk": "The security group allows unrestricted sources. Actual reachability depends on routing and other controls.",
+      "remediation": "Remove public CIDRs from this rule. Use trusted security groups, private networks or Session Manager."
+    },
+    {
+      "code": "EC2-01",
+      "service": "EC2",
+      "resource": "sg-0af128be245718c90",
+      "severity": "High",
+      "title": "Unrestricted ingress on 22",
+      "evidence": "tcp 22\u201322 from 0.0.0.0/0",
+      "risk": "The security group allows unrestricted sources. Actual reachability depends on routing and other controls.",
+      "remediation": "Remove public CIDRs from this rule. Use trusted security groups, private networks or Session Manager."
+    },
+    {
+      "code": "IAM-03",
+      "service": "IAM",
+      "resource": "User / ava.morgan",
+      "severity": "High",
+      "title": "Console user lacks MFA",
+      "evidence": "Login profile present, no registered MFA device.",
+      "risk": "A stolen password could allow console access.",
+      "remediation": "Register MFA and require it for console access, or move sign-in to IAM Identity Center."
+    },
+    {
+      "code": "IAM-04",
+      "service": "IAM",
+      "resource": "Group / analytics",
+      "severity": "High",
+      "title": "Wildcard IAM permissions",
+      "evidence": "DataAccess, statement 1: Allow s3:* on * without conditions",
+      "risk": "This statement grants broad permissions. Other controls may limit effective access.",
+      "remediation": "Review actual usage and narrow actions and resources. Check conditions, boundaries and explicit denies."
+    },
+    {
+      "code": "EC2-02",
+      "service": "EC2",
+      "resource": "i-0f124ab68d70b6fa1",
+      "severity": "Medium",
+      "title": "IMDSv2 is optional",
+      "evidence": "Metadata endpoint enabled, HttpTokens = optional.",
+      "risk": "Applications can retrieve instance metadata without a session token.",
+      "remediation": "Confirm client compatibility, then set the instance metadata option HttpTokens to required."
+    },
+    {
+      "code": "EC2-03",
+      "service": "EC2",
+      "resource": "vol-013582bf6acec1207",
+      "severity": "Medium",
+      "title": "Unencrypted EBS volume",
+      "evidence": "Encrypted = false",
+      "risk": "Volume data and its snapshots lack EBS encryption at rest.",
+      "remediation": "Create an encrypted snapshot copy, restore and validate a replacement volume, then enable default encryption."
+    },
+    {
+      "code": "S3-03",
+      "service": "S3",
+      "resource": "atlas-prod-exports",
+      "severity": "Medium",
+      "title": "Incomplete S3 public access protection",
+      "evidence": "Disabled at both levels: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets",
+      "risk": "A future policy or ACL change could make data public.",
+      "remediation": "Enable all four Block Public Access settings after reviewing intended public access."
+    },
+    {
+      "code": "S3-03",
+      "service": "S3",
+      "resource": "atlas-staging",
+      "severity": "Medium",
+      "title": "Incomplete S3 public access protection",
+      "evidence": "Disabled at both levels: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets",
+      "risk": "A future policy or ACL change could make data public.",
+      "remediation": "Enable all four Block Public Access settings after reviewing intended public access."
+    },
+    {
+      "code": "S3-04",
+      "service": "S3",
+      "resource": "atlas-archive",
+      "severity": "Low",
+      "title": "Bucket versioning is off",
+      "evidence": "Versioning: Suspended",
+      "risk": "Overwritten or deleted objects may be difficult to recover.",
+      "remediation": "Enable versioning and define lifecycle rules for older versions."
+    }
+  ]
+}

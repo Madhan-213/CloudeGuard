@@ -1,0 +1,3534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudGuard Security Audit Report — demo-3d984ed0bf</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --critical: #ef4444;
+      --high: #f97316;
+      --medium: #eab308;
+      --low: #22c55e;
+      --info: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: #0f172a;
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 13px;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 32px;
+    }
+    .banner-demo {
+      background: #422006;
+      border: 1px solid #d97706;
+      color: #fde68a;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      letter-spacing: 0.02em;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; color: #f8fafc; }
+    h2 {
+      margin: 26px 0 12px;
+      font-size: 16px;
+      color: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      page-break-after: avoid;
+    }
+    h3 { margin: 14px 0 6px; font-size: 14px; color: #f1f5f9; }
+    .meta { color: var(--muted); font-size: 12px; }
+    .score-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 20px;
+      text-align: center;
+      min-width: 130px;
+    }
+    .score-val { font-size: 32px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      page-break-inside: avoid;
+    }
+    .card-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card-value { font-size: 20px; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 18px;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+      word-break: break-word;
+    }
+    th {
+      background: #1e293b;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      text-transform: uppercase;
+    }
+    .sev-Critical { background: var(--critical); }
+    .sev-High { background: var(--high); }
+    .sev-Medium { background: #b45309; }
+    .sev-Low { background: #15803d; }
+    .sev-Informational { background: var(--info); }
+    .out-PASS { background: #15803d; }
+    .out-FAIL { background: #b91c1c; }
+    .out-UNKNOWN, .out-ERROR { background: #9333ea; }
+    .finding-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      page-break-inside: avoid;
+    }
+    pre {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #cbd5e1;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+    ul { margin: 6px 0; padding-left: 20px; }
+    footer {
+      margin-top: 32px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    @media print {
+      body { background: #fff; color: #0f172a; }
+      .container { max-width: 100%; padding: 12px; }
+      .card, .score-box, .finding-block { background: #fff; border-color: #cbd5e1; }
+      h1, h2, h3, .card-value { color: #0f172a; }
+      .score-val { color: #0369a1; }
+      th { background: #e2e8f0; color: #0f172a; }
+      td, th { border-color: #cbd5e1; }
+      pre { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+      .banner-demo { background: #fef3c7; color: #92400e; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    
+    <div class="banner-demo">
+      SIMULATED DEMO AUDIT — This report uses fictional AWS demo inventory (Account 123456789012) and contains NO real AWS account findings.
+    </div>
+    
+
+    <header>
+      <div>
+        <h1>CloudGuard Security Audit Report</h1>
+        <div class="meta">
+          Scan ID: <span class="mono">demo-3d984ed0bf</span> ·
+          Mode: <strong>SIMULATED DEMO AUDIT</strong> ·
+          Generated: 2026-12-24T16:03:06.276419+00:00
+        </div>
+        <div class="meta" style="margin-top: 4px;">
+          AWS Account: <span class="mono">123456789012</span> ·
+          Partition: <span class="mono">aws</span> ·
+          Caller ARN: <span class="mono">arn:aws:iam::123456789012:role/CloudGuardDemoAuditRole</span>
+        </div>
+      </div>
+      <div class="score-box">
+        <div class="card-label">Security Score</div>
+        <div class="score-val">3.0</div>
+        <div class="meta">Grade F / 100</div>
+      </div>
+    </header>
+
+    <h2>1. Executive Summary</h2>
+    <p>CloudGuard completed a simulated demo audit across 3 region(s) and 9 AWS service module(s), scanning 38 resource(s) and evaluating 70 security check(s). The overall security posture score is 3.0/100 (Grade F), with 12 Critical, 12 High, 18 Medium, and 5 Low failing findings.</p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-label">Resources Scanned</div>
+        <div class="card-value">38</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Failing Findings</div>
+        <div class="card-value">47</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Passed Checks</div>
+        <div class="card-value">23</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Unknown / Error</div>
+        <div class="card-value">0</div>
+      </div>
+    </div>
+
+    <h2>2. Audit Scope & Timing</h2>
+    <table>
+      <tr><th>Parameter</th><th>Value</th></tr>
+      <tr><td>AWS Regions</td><td class="mono">us-east-1, us-west-2, ap-south-1</td></tr>
+      <tr><td>AWS Services Audited</td><td>S3, EC2, IAM, CloudTrail, GuardDuty, Config, SecurityHub, RDS, KMS</td></tr>
+      <tr><td>Authentication Method</td><td class="mono">simulated_demo</td></tr>
+      <tr><td>Started At</td><td class="mono">2026-12-24T16:03:06.075403</td></tr>
+      <tr><td>Completed At</td><td class="mono">2026-12-24T16:03:06.116145</td></tr>
+      <tr><td>Duration</td><td>0.04 seconds</td></tr>
+      <tr><td>Scan Status</td><td>completed</td></tr>
+    </table>
+
+    <h2>3. Severity Distribution</h2>
+    <table>
+      <tr>
+        <th>Critical</th>
+        <th>High</th>
+        <th>Medium</th>
+        <th>Low</th>
+        <th>Informational</th>
+      </tr>
+      <tr>
+        <td><strong>12</strong></td>
+        <td><strong>12</strong></td>
+        <td><strong>18</strong></td>
+        <td><strong>5</strong></td>
+        <td><strong>0</strong></td>
+      </tr>
+    </table>
+
+    <h2>4. Prioritized Remediation Roadmap</h2>
+    
+    <table>
+      <tr>
+        <th>Priority</th>
+        <th>Check</th>
+        <th>Service</th>
+        <th>Affected</th>
+        <th>Max Risk</th>
+        <th>Recommended Action</th>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Critical">Critical</span></td>
+        <td class="mono">IAM-10</td>
+        <td>IAM</td>
+        <td>2</td>
+        <td>100.0</td>
+        <td>Restrict Principal to explicit trusted ARNs and enforce sts:ExternalId or aws:PrincipalOrgID conditions.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Critical">Critical</span></td>
+        <td class="mono">S3-02</td>
+        <td>S3</td>
+        <td>1</td>
+        <td>100.0</td>
+        <td>Remove wildcard Principal statements from the bucket policy or restrict them via strict conditions, and enable S3 Block Public Access.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Critical">Critical</span></td>
+        <td class="mono">S3-03</td>
+        <td>S3</td>
+        <td>1</td>
+        <td>100.0</td>
+        <td>Replace Principal &#39;*&#39; with explicit IAM role/account ARNs and add aws:SourceVpce or aws:PrincipalOrgID conditions.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Critical">Critical</span></td>
+        <td class="mono">S3-04</td>
+        <td>S3</td>
+        <td>1</td>
+        <td>100.0</td>
+        <td>Remove AllUsers and AuthenticatedUsers ACL grants and set Object Ownership to BucketOwnerEnforced.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Critical">Critical</span></td>
+        <td class="mono">EC2-02</td>
+        <td>EC2</td>
+        <td>1</td>
+        <td>100.0</td>
+        <td>Restrict port 22 to corporate VPN CIDRs or migrate remote administration to AWS Systems Manager Session Manager.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Critical">Critical</span></td>
+        <td class="mono">EC2-08</td>
+        <td>EC2</td>
+        <td>1</td>
+        <td>100.0</td>
+        <td>Remove the &#39;all&#39; createVolumePermission immediately and rotate any secrets that may have resided on the volume.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Critical">Critical</span></td>
+        <td class="mono">EC2-03</td>
+        <td>EC2</td>
+        <td>1</td>
+        <td>100.0</td>
+        <td>Remove 0.0.0.0/0 and ::/0 ingress on port 3389; use AWS Client VPN, bastion with MFA, or SSM Fleet Manager.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Critical">Critical</span></td>
+        <td class="mono">IAM-07</td>
+        <td>IAM</td>
+        <td>2</td>
+        <td>96.0</td>
+        <td>Replace wildcard actions/resources with specific least-privilege actions and resource ARNs. Validate effective access with IAM Access Analyzer.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Critical">Critical</span></td>
+        <td class="mono">IAM-08</td>
+        <td>IAM</td>
+        <td>1</td>
+        <td>96.0</td>
+        <td>Replace direct AdministratorAccess with least-privilege job-function policies assigned via IAM groups or SSO roles.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Critical">Critical</span></td>
+        <td class="mono">IAM-02</td>
+        <td>IAM</td>
+        <td>1</td>
+        <td>95.0</td>
+        <td>Migrate workloads to IAM roles, deactivate, and permanently delete all root access keys.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Critical">Critical</span></td>
+        <td class="mono">RDS-02</td>
+        <td>RDS</td>
+        <td>1</td>
+        <td>94.0</td>
+        <td>Set PubliclyAccessible=false and place RDS instances in isolated private subnets.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Critical">Critical</span></td>
+        <td class="mono">IAM-01</td>
+        <td>IAM</td>
+        <td>1</td>
+        <td>93.0</td>
+        <td>Enable hardware/FIDO2 or virtual MFA on the AWS root user immediately.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-High">High</span></td>
+        <td class="mono">EC2-10</td>
+        <td>EC2</td>
+        <td>1</td>
+        <td>76.0</td>
+        <td>Enforce IMDSv2 by setting HttpTokens=&#39;required&#39; via modify-instance-metadata-options.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-High">High</span></td>
+        <td class="mono">S3-01</td>
+        <td>S3</td>
+        <td>2</td>
+        <td>74.0</td>
+        <td>Enable all four S3 Block Public Access settings at both the account and bucket level unless the bucket intentionally hosts public static assets.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-High">High</span></td>
+        <td class="mono">EC2-01</td>
+        <td>EC2</td>
+        <td>1</td>
+        <td>74.0</td>
+        <td>Replace the all-traffic rule with explicit least-privilege protocol, port, and CIDR/SG references.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-High">High</span></td>
+        <td class="mono">EC2-05</td>
+        <td>EC2</td>
+        <td>1</td>
+        <td>74.0</td>
+        <td>Restrict database ingress strictly to application tier security group IDs inside private subnets.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-High">High</span></td>
+        <td class="mono">S3-09</td>
+        <td>S3</td>
+        <td>1</td>
+        <td>73.0</td>
+        <td>Scope cross-account statements to specific IAM role ARNs, minimal actions, and aws:PrincipalOrgID or ExternalId conditions.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-High">High</span></td>
+        <td class="mono">IAM-03</td>
+        <td>IAM</td>
+        <td>1</td>
+        <td>73.0</td>
+        <td>Enforce MFA registration and adopt AWS IAM Identity Center (SSO) where possible.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-High">High</span></td>
+        <td class="mono">IAM-05</td>
+        <td>IAM</td>
+        <td>1</td>
+        <td>73.0</td>
+        <td>Rotate the access key or replace static keys with temporary STS / IAM role credentials.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-High">High</span></td>
+        <td class="mono">IAM-11</td>
+        <td>IAM</td>
+        <td>1</td>
+        <td>72.0</td>
+        <td>Scope IAM mutation and iam:PassRole permissions to specific ARNs, apply permissions boundaries, and enforce least privilege.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-High">High</span></td>
+        <td class="mono">CT-01</td>
+        <td>CloudTrail</td>
+        <td>1</td>
+        <td>69.0</td>
+        <td>Create and enable a multi-region CloudTrail trail delivering logs to a dedicated encrypted S3 bucket.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-High">High</span></td>
+        <td class="mono">RDS-01</td>
+        <td>RDS</td>
+        <td>1</td>
+        <td>69.0</td>
+        <td>Create an encrypted snapshot copy and restore to an encrypted RDS instance.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Medium">Medium</span></td>
+        <td class="mono">IAM-09</td>
+        <td>IAM</td>
+        <td>1</td>
+        <td>50.0</td>
+        <td>Set minimum length &gt;= 14, require uppercase/lowercase/numbers/symbols, prevent reuse of 24 passwords, and configure expiration per organizational policy.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Medium">Medium</span></td>
+        <td class="mono">EC2-09</td>
+        <td>EC2</td>
+        <td>2</td>
+        <td>49.0</td>
+        <td>Move internal compute instances to private subnets and expose only required web tiers via ALB/NLB.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Medium">Medium</span></td>
+        <td class="mono">S3-08</td>
+        <td>S3</td>
+        <td>2</td>
+        <td>48.0</td>
+        <td>Add a bucket policy statement with Effect=&#39;Deny&#39;, Principal=&#39;*&#39;, Action=&#39;s3:*&#39;, and Condition Bool aws:SecureTransport=&#39;false&#39;.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Medium">Medium</span></td>
+        <td class="mono">S3-05</td>
+        <td>S3</td>
+        <td>1</td>
+        <td>48.0</td>
+        <td>Configure explicit default encryption using SSE-KMS (aws:kms) or SSE-S3 (AES256) with BucketKeyEnabled.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Medium">Medium</span></td>
+        <td class="mono">IAM-04</td>
+        <td>IAM</td>
+        <td>1</td>
+        <td>47.0</td>
+        <td>Disable or remove unused IAM users after confirming no active dependency exists.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Medium">Medium</span></td>
+        <td class="mono">EC2-06</td>
+        <td>EC2</td>
+        <td>1</td>
+        <td>46.0</td>
+        <td>Enable EBS encryption by default per region and migrate data to encrypted replacement volumes.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Medium">Medium</span></td>
+        <td class="mono">EC2-07</td>
+        <td>EC2</td>
+        <td>1</td>
+        <td>46.0</td>
+        <td>Copy the snapshot with encryption enabled and delete the unencrypted copy.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Medium">Medium</span></td>
+        <td class="mono">CT-02</td>
+        <td>CloudTrail</td>
+        <td>1</td>
+        <td>46.0</td>
+        <td>Enable LogFileValidationEnabled on every CloudTrail trail.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Medium">Medium</span></td>
+        <td class="mono">GD-01</td>
+        <td>GuardDuty</td>
+        <td>2</td>
+        <td>43.0</td>
+        <td>Enable Amazon GuardDuty in us-west-2 (or centrally via AWS Organizations delegated administrator).</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Medium">Medium</span></td>
+        <td class="mono">CFG-01</td>
+        <td>Config</td>
+        <td>2</td>
+        <td>43.0</td>
+        <td>Enable an AWS Config recorder in us-west-2.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Medium">Medium</span></td>
+        <td class="mono">S3-06</td>
+        <td>S3</td>
+        <td>2</td>
+        <td>40.0</td>
+        <td>Enable S3 Versioning on the bucket and pair it with lifecycle expiration policies to control storage cost.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Medium">Medium</span></td>
+        <td class="mono">KMS-01</td>
+        <td>KMS</td>
+        <td>1</td>
+        <td>40.0</td>
+        <td>Enable automatic annual key rotation on the customer-managed KMS key.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Low">Low</span></td>
+        <td class="mono">SH-01</td>
+        <td>SecurityHub</td>
+        <td>2</td>
+        <td>23.0</td>
+        <td>Enable AWS Security Hub in us-west-2 with CIS and AWS FSBP standards.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Low">Low</span></td>
+        <td class="mono">IAM-06</td>
+        <td>IAM</td>
+        <td>1</td>
+        <td>20.0</td>
+        <td>Delete obsolete inactive access keys.</td>
+      </tr>
+      
+      <tr>
+        <td><span class="badge sev-Low">Low</span></td>
+        <td class="mono">S3-07</td>
+        <td>S3</td>
+        <td>2</td>
+        <td>19.0</td>
+        <td>Enable S3 server access logging or CloudTrail S3 data events targeting a secured, centralized log bucket.</td>
+      </tr>
+      
+    </table>
+    
+
+    <h2>5. Detailed Security Findings (70)</h2>
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Critical">Critical</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">S3-02 — S3 bucket is effectively publicly accessible via bucket policy</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>100.0</strong>/100 · S3 · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-S3-02-8F8EF9EF</span> ·
+        Resource: <span class="mono">acme-prod-customer-exports</span> (<span class="mono">arn:aws:s3:::acme-prod-customer-exports</span>) ·
+        Confidence: confirmed · Exposure: internet_confirmed
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Account-level and bucket-level Block Public Access do not block this public bucket policy, creating effective public exposure risk.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Unauthorized external users may read, list, or exfiltrate bucket objects, causing data breaches and regulatory penalties.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Remove wildcard Principal statements from the bucket policy or restrict them via strict conditions, and enable S3 Block Public Access.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">2.1.4</span>: Ensure S3 buckets are configured with Block public access</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC08</span>: Protect data at rest</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.AA-05</span>: Access permissions and entitlements</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.3</span>: Information access restriction</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;policy_status_is_public&#34;: true,
+  &#34;account_bpa_all_enabled&#34;: false,
+  &#34;bucket_bpa_all_enabled&#34;: false,
+  &#34;public_statements&#34;: [
+    {
+      &#34;sid&#34;: &#34;PublicReadExports&#34;,
+      &#34;principal&#34;: &#34;*&#34;,
+      &#34;action&#34;: &#34;s3:GetObject&#34;,
+      &#34;resource&#34;: &#34;arn:aws:s3:::acme-prod-customer-exports/*&#34;,
+      &#34;has_condition&#34;: false
+    }
+  ]
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Critical">Critical</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">S3-03 — S3 bucket policy contains wildcard Principal (&#39;*&#39;) Allow statement</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>100.0</strong>/100 · S3 · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-S3-03-BC970F9E</span> ·
+        Resource: <span class="mono">acme-prod-customer-exports</span> (<span class="mono">arn:aws:s3:::acme-prod-customer-exports</span>) ·
+        Confidence: confirmed · Exposure: internet_confirmed
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Policy includes Allow statement(s) targeting Principal &#39;*&#39;, which grants broad access unless restricted by Block Public Access or Conditions.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Misconfigured policy statements increase blast radius if Block Public Access is ever relaxed.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Replace Principal &#39;*&#39; with explicit IAM role/account ARNs and add aws:SourceVpce or aws:PrincipalOrgID conditions.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">2.1.4</span>: Ensure S3 buckets are configured with Block public access</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC03</span>: Manage permissions for people and machines</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.AA-05</span>: Access permissions and entitlements</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">5.15</span>: Access control</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;public_statements&#34;: [
+    {
+      &#34;sid&#34;: &#34;PublicReadExports&#34;,
+      &#34;principal&#34;: &#34;*&#34;,
+      &#34;action&#34;: &#34;s3:GetObject&#34;,
+      &#34;resource&#34;: &#34;arn:aws:s3:::acme-prod-customer-exports/*&#34;,
+      &#34;has_condition&#34;: false
+    }
+  ],
+  &#34;mitigated_by_bpa&#34;: false
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Critical">Critical</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">S3-04 — S3 bucket ACL grants public access to AllUsers/AuthenticatedUsers</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>100.0</strong>/100 · S3 · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-S3-04-B555CCFF</span> ·
+        Resource: <span class="mono">acme-prod-customer-exports</span> (<span class="mono">arn:aws:s3:::acme-prod-customer-exports</span>) ·
+        Confidence: confirmed · Exposure: internet_confirmed
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Bucket ACL grants permissions to global AWS groups.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Public ACLs expose bucket listing or object access to any internet user or authenticated AWS account.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Remove AllUsers and AuthenticatedUsers ACL grants and set Object Ownership to BucketOwnerEnforced.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">2.1.4</span>: Ensure S3 buckets are configured with Block public access</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC03</span>: Manage permissions for people and machines</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.3</span>: Information access restriction</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;public_acl_grants&#34;: [
+    {
+      &#34;Grantee&#34;: {
+        &#34;Type&#34;: &#34;Group&#34;,
+        &#34;URI&#34;: &#34;http://acs.amazonaws.com/groups/global/AllUsers&#34;
+      },
+      &#34;Permission&#34;: &#34;READ&#34;
+    }
+  ],
+  &#34;ignore_public_acls&#34;: false
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Critical">Critical</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">EC2-02 — SSH (port 22) exposed to 0.0.0.0/0, ::/0</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>100.0</strong>/100 · EC2 · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-EC2-02-FC652D04</span> ·
+        Resource: <span class="mono">prod-web-ssh-open</span> (<span class="mono">arn:aws:ec2:us-east-1:123456789012:security-group/sg-0100webpublic</span>) ·
+        Confidence: confirmed · Exposure: internet_confirmed
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Security group exposes SSH to the internet. Attached to a publicly routed/IP instance.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Exposed SSH invites brute-force attacks and exploitation of OpenSSH vulnerabilities.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Restrict port 22 to corporate VPN CIDRs or migrate remote administration to AWS Systems Manager Session Manager.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">5.2</span>: Ensure no security groups allow 0.0.0.0/0 to remote admin ports</li>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">5.3</span>: Ensure no security groups allow ::/0 to remote admin ports</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC05</span>: Protect network resources</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.20</span>: Network security</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;security_group_id&#34;: &#34;sg-0100webpublic&#34;,
+  &#34;protocol&#34;: &#34;tcp&#34;,
+  &#34;from_port&#34;: 22,
+  &#34;to_port&#34;: 22,
+  &#34;sources&#34;: [
+    &#34;0.0.0.0/0&#34;,
+    &#34;::/0&#34;
+  ],
+  &#34;attached&#34;: true,
+  &#34;in_public_path&#34;: true,
+  &#34;network_context&#34;: &#34;Attached to a publicly routed/IP instance.&#34;
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Critical">Critical</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">EC2-08 — EBS snapshot is shared publicly with all AWS accounts</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>100.0</strong>/100 · EC2 · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-EC2-08-BEF3AFD2</span> ·
+        Resource: <span class="mono">snap-0987654321fedcba1</span> (<span class="mono">arn:aws:ec2:us-east-1:123456789012:snapshot/snap-0987654321fedcba1</span>) ·
+        Confidence: confirmed · Exposure: internet_confirmed
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> createVolumePermission grants &#39;all&#39; access to this snapshot.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Any AWS account worldwide can mount and read the entire snapshot contents.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Remove the &#39;all&#39; createVolumePermission immediately and rotate any secrets that may have resided on the volume.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC08</span>: Protect data at rest</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.3</span>: Information access restriction</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;public&#34;: true,
+  &#34;encrypted&#34;: false
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Critical">Critical</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">EC2-03 — RDP (port 3389) exposed to 0.0.0.0/0</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>100.0</strong>/100 · EC2 · us-west-2</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-EC2-03-328CA40C</span> ·
+        Resource: <span class="mono">windows-jumpbox-rdp</span> (<span class="mono">arn:aws:ec2:us-west-2:123456789012:security-group/sg-0400rdpopen</span>) ·
+        Confidence: confirmed · Exposure: internet_confirmed
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Security group exposes Windows RDP to the internet. Attached to a publicly routed/IP instance.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Internet-exposed RDP is a leading ransomware and credential-stuffing entry vector.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Remove 0.0.0.0/0 and ::/0 ingress on port 3389; use AWS Client VPN, bastion with MFA, or SSM Fleet Manager.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">5.2</span>: Ensure no security groups allow 0.0.0.0/0 to remote admin ports</li>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">5.3</span>: Ensure no security groups allow ::/0 to remote admin ports</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC05</span>: Protect network resources</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.20</span>: Network security</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;security_group_id&#34;: &#34;sg-0400rdpopen&#34;,
+  &#34;protocol&#34;: &#34;tcp&#34;,
+  &#34;from_port&#34;: 3389,
+  &#34;to_port&#34;: 3389,
+  &#34;sources&#34;: [
+    &#34;0.0.0.0/0&#34;
+  ],
+  &#34;attached&#34;: true,
+  &#34;in_public_path&#34;: true,
+  &#34;network_context&#34;: &#34;Attached to a publicly routed/IP instance.&#34;
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Critical">Critical</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">IAM-10 — Risky trust policy on IAM role &#39;UnsafeWildcardTrustRole&#39;</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>100.0</strong>/100 · IAM · global</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-IAM-10-A3B13296</span> ·
+        Resource: <span class="mono">UnsafeWildcardTrustRole</span> (<span class="mono">arn:aws:iam::123456789012:role/UnsafeWildcardTrustRole</span>) ·
+        Confidence: confirmed · Exposure: internet_confirmed
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Role trust policy allows wildcard or unrestricted cross-account role assumption.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Unauthorized external identities may assume this role (confused deputy or cross-account takeover).</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Restrict Principal to explicit trusted ARNs and enforce sts:ExternalId or aws:PrincipalOrgID conditions.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC03</span>: Manage permissions for people and machines</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.AA-05</span>: Access permissions and entitlements</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">5.15</span>: Access control</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;risky_trust_statements&#34;: [
+    {
+      &#34;issue&#34;: &#34;wildcard_principal&#34;,
+      &#34;principal&#34;: &#34;*&#34;,
+      &#34;has_condition&#34;: false,
+      &#34;severity&#34;: &#34;Critical&#34;
+    }
+  ],
+  &#34;trust_policy&#34;: {
+    &#34;Version&#34;: &#34;2012-10-17&#34;,
+    &#34;Statement&#34;: [
+      {
+        &#34;Effect&#34;: &#34;Allow&#34;,
+        &#34;Principal&#34;: &#34;*&#34;,
+        &#34;Action&#34;: &#34;sts:AssumeRole&#34;
+      }
+    ]
+  }
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Critical">Critical</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">IAM-08 — AdministratorAccess policy directly attached to user &#39;alice-admin&#39;</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>96.0</strong>/100 · IAM · global</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-IAM-08-ABB86DED</span> ·
+        Resource: <span class="mono">alice-admin</span> (<span class="mono">arn:aws:iam::123456789012:user/alice-admin</span>) ·
+        Confidence: confirmed · Exposure: account_wide
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Direct attachment of AWS managed AdministratorAccess grants full control over all AWS services.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Compromise of this user yields immediate full AWS account compromise.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Replace direct AdministratorAccess with least-privilege job-function policies assigned via IAM groups or SSO roles.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">1.16</span>: Ensure IAM policies that allow full *:* admin privileges are not attached</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC03</span>: Manage permissions for people and machines</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.2</span>: Privileged access rights</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;policy_name&#34;: &#34;AdministratorAccess&#34;,
+  &#34;policy_arn&#34;: &#34;arn:aws:iam::aws:policy/AdministratorAccess&#34;
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Critical">Critical</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">IAM-07 — IAM user &#39;alice-admin&#39; has full wildcard (*:*) Allow</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>96.0</strong>/100 · IAM · global</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-IAM-07-C69DF7A6</span> ·
+        Resource: <span class="mono">alice-admin (AdministratorAccess)</span> (<span class="mono">arn:aws:iam::123456789012:user/alice-admin</span>) ·
+        Confidence: confirmed · Exposure: account_wide
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Policy &#39;AdministratorAccess&#39; (attached:arn:aws:iam::aws:policy/AdministratorAccess) grants overly broad wildcard actions on Resource &#39;*&#39;.  Effective permissions also depend on SCPs and permission boundaries.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Excessive wildcard permissions widen blast radius if this identity or workload is compromised.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Replace wildcard actions/resources with specific least-privilege actions and resource ARNs. Validate effective access with IAM Access Analyzer.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">1.16</span>: Ensure IAM policies that allow full *:* admin privileges are not attached</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC03</span>: Manage permissions for people and machines</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.AA-05</span>: Access permissions and entitlements</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.2</span>: Privileged access rights</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;principal_type&#34;: &#34;User&#34;,
+  &#34;principal_name&#34;: &#34;alice-admin&#34;,
+  &#34;policy_name&#34;: &#34;AdministratorAccess&#34;,
+  &#34;policy_source&#34;: &#34;attached:arn:aws:iam::aws:policy/AdministratorAccess&#34;,
+  &#34;actions&#34;: [
+    &#34;*&#34;
+  ],
+  &#34;resources&#34;: [
+    &#34;*&#34;
+  ],
+  &#34;has_condition&#34;: false,
+  &#34;condition&#34;: null,
+  &#34;policy_has_explicit_deny&#34;: false
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Critical">Critical</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">IAM-02 — Root account has active access key(s)</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>95.0</strong>/100 · IAM · global</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-IAM-02-EEF071DC</span> ·
+        Resource: <span class="mono">AWS Root Account</span> (<span class="mono">arn:aws:iam::123456789012:root</span>) ·
+        Confidence: confirmed · Exposure: account_wide
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Programmatic access keys should never exist on the root account.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Leaked root access keys allow unrestricted programmatic destruction or theft of all account resources.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Migrate workloads to IAM roles, deactivate, and permanently delete all root access keys.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">1.4</span>: Ensure no root user account access key exists</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC02</span>: Manage authentication for people and machines</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.2</span>: Privileged access rights</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;AccountAccessKeysPresent&#34;: 1
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Critical">Critical</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">RDS-02 — RDS instance &#39;acme-orders-prod-db&#39; is marked publicly accessible</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>94.0</strong>/100 · RDS · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-RDS-02-54243985</span> ·
+        Resource: <span class="mono">acme-orders-prod-db</span> (<span class="mono">arn:aws:rds:us-east-1:123456789012:db:acme-orders-prod-db</span>) ·
+        Confidence: potential · Exposure: internet_potential
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Checks the PubliclyAccessible attribute on RDS instances.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Publicly addressable databases risk direct exploitation if security group rules allow ingress.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Set PubliclyAccessible=false and place RDS instances in isolated private subnets.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">2.3.2</span>: Ensure RDS instances are not publicly accessible</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC05</span>: Protect network resources</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.20</span>: Network security</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;engine&#34;: &#34;postgres&#34;,
+  &#34;publicly_accessible&#34;: true
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Critical">Critical</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">IAM-01 — Root account does NOT have MFA enabled</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>93.0</strong>/100 · IAM · global</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-IAM-01-4846BF8D</span> ·
+        Resource: <span class="mono">AWS Root Account</span> (<span class="mono">arn:aws:iam::123456789012:root</span>) ·
+        Confidence: confirmed · Exposure: account_wide
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Root user holds unrestricted control over the AWS account.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Compromise of the root password alone leads to complete account takeover.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enable hardware/FIDO2 or virtual MFA on the AWS root user immediately.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">1.5</span>: Ensure MFA is enabled for the root user account</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC02</span>: Manage authentication for people and machines</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.AA-03</span>: Authentication management</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.5</span>: Secure authentication</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;AccountMFAEnabled&#34;: 0
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-High">High</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">EC2-10 — EC2 instance allows IMDSv1 (tokenless metadata requests)</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>76.0</strong>/100 · EC2 · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-EC2-10-EE4617AA</span> ·
+        Resource: <span class="mono">prod-web-bastion-01</span> (<span class="mono">arn:aws:ec2:us-east-1:123456789012:instance/i-0abc1234567890001</span>) ·
+        Confidence: confirmed · Exposure: internet_potential
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> IMDSv2 requires session-oriented tokens, mitigating SSRF credential theft attacks.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> SSRF vulnerabilities on the instance can steal temporary IAM role credentials via IMDSv1.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enforce IMDSv2 by setting HttpTokens=&#39;required&#39; via modify-instance-metadata-options.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">5.6</span>: Ensure EC2 Metadata Service only allows IMDSv2</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC06</span>: Protect compute resources</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.9</span>: Configuration management</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;metadata_options&#34;: {
+    &#34;HttpEndpoint&#34;: &#34;enabled&#34;,
+    &#34;HttpTokens&#34;: &#34;optional&#34;
+  },
+  &#34;state&#34;: &#34;running&#34;
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-High">High</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">S3-01 — S3 Block Public Access incomplete (BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets)</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>74.0</strong>/100 · S3 · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-S3-01-5210803C</span> ·
+        Resource: <span class="mono">acme-prod-customer-exports</span> (<span class="mono">arn:aws:s3:::acme-prod-customer-exports</span>) ·
+        Confidence: confirmed · Exposure: internet_potential
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Evaluates both account-level and bucket-level S3 Block Public Access settings before determining effective exposure.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Incomplete Block Public Access allows future bucket policies or ACLs to expose sensitive data publicly.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enable all four S3 Block Public Access settings at both the account and bucket level unless the bucket intentionally hosts public static assets.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">2.1.4</span>: Ensure S3 buckets are configured with Block public access</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC08</span>: Protect data at rest</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.DS-01</span>: Data-at-rest protection</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.3</span>: Information access restriction</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;account_public_access_block&#34;: {
+    &#34;BlockPublicAcls&#34;: false,
+    &#34;IgnorePublicAcls&#34;: false,
+    &#34;BlockPublicPolicy&#34;: false,
+    &#34;RestrictPublicBuckets&#34;: false
+  },
+  &#34;bucket_public_access_block&#34;: {
+    &#34;BlockPublicAcls&#34;: false,
+    &#34;IgnorePublicAcls&#34;: false,
+    &#34;BlockPublicPolicy&#34;: false,
+    &#34;RestrictPublicBuckets&#34;: false
+  },
+  &#34;missing_effective_controls&#34;: [
+    &#34;BlockPublicAcls&#34;,
+    &#34;IgnorePublicAcls&#34;,
+    &#34;BlockPublicPolicy&#34;,
+    &#34;RestrictPublicBuckets&#34;
+  ]
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-High">High</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">S3-01 — S3 Block Public Access incomplete (BlockPublicPolicy, RestrictPublicBuckets)</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>74.0</strong>/100 · S3 · us-west-2</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-S3-01-4C6D1D8C</span> ·
+        Resource: <span class="mono">acme-app-static-assets</span> (<span class="mono">arn:aws:s3:::acme-app-static-assets</span>) ·
+        Confidence: confirmed · Exposure: internet_potential
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Evaluates both account-level and bucket-level S3 Block Public Access settings before determining effective exposure.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Incomplete Block Public Access allows future bucket policies or ACLs to expose sensitive data publicly.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enable all four S3 Block Public Access settings at both the account and bucket level unless the bucket intentionally hosts public static assets.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">2.1.4</span>: Ensure S3 buckets are configured with Block public access</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC08</span>: Protect data at rest</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.DS-01</span>: Data-at-rest protection</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.3</span>: Information access restriction</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;account_public_access_block&#34;: {
+    &#34;BlockPublicAcls&#34;: false,
+    &#34;IgnorePublicAcls&#34;: false,
+    &#34;BlockPublicPolicy&#34;: false,
+    &#34;RestrictPublicBuckets&#34;: false
+  },
+  &#34;bucket_public_access_block&#34;: {
+    &#34;BlockPublicAcls&#34;: true,
+    &#34;IgnorePublicAcls&#34;: true,
+    &#34;BlockPublicPolicy&#34;: false,
+    &#34;RestrictPublicBuckets&#34;: false
+  },
+  &#34;missing_effective_controls&#34;: [
+    &#34;BlockPublicPolicy&#34;,
+    &#34;RestrictPublicBuckets&#34;
+  ]
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-High">High</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">EC2-01 — Security group allows all traffic from 0.0.0.0/0</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>74.0</strong>/100 · EC2 · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-EC2-01-0CF6A261</span> ·
+        Resource: <span class="mono">legacy-allow-all</span> (<span class="mono">arn:aws:ec2:us-east-1:123456789012:security-group/sg-0200legacyall</span>) ·
+        Confidence: potential · Exposure: internet_potential
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Inbound rule permits unrestricted traffic across all ports/protocols. Unattached security group; potential exposure if attached later.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Every listening network service on attached instances is exposed to automated scanning and exploitation.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Replace the all-traffic rule with explicit least-privilege protocol, port, and CIDR/SG references.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">5.2</span>: Restrict unrestricted ingress from 0.0.0.0/0</li>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">5.3</span>: Restrict unrestricted ingress from ::/0</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC05</span>: Protect network resources</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.20</span>: Network security</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;security_group_id&#34;: &#34;sg-0200legacyall&#34;,
+  &#34;protocol&#34;: &#34;-1&#34;,
+  &#34;from_port&#34;: null,
+  &#34;to_port&#34;: null,
+  &#34;sources&#34;: [
+    &#34;0.0.0.0/0&#34;
+  ],
+  &#34;attached&#34;: false,
+  &#34;in_public_path&#34;: false,
+  &#34;network_context&#34;: &#34;Unattached security group; potential exposure if attached later.&#34;
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-High">High</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">EC2-05 — Database port(s) exposed to 0.0.0.0/0: 5432 (PostgreSQL)</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>74.0</strong>/100 · EC2 · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-EC2-05-CE56AC64</span> ·
+        Resource: <span class="mono">analytics-postgres-sg</span> (<span class="mono">arn:aws:ec2:us-east-1:123456789012:security-group/sg-0300dbexposed</span>) ·
+        Confidence: potential · Exposure: internet_potential
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Security group opens database port(s) to the public internet. Attached to private/internal instance(s); exposure depends on routing.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Direct exposure of database services risks unauthorized data extraction, deletion, or extortion.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Restrict database ingress strictly to application tier security group IDs inside private subnets.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC05</span>: Protect network resources</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.20</span>: Network security</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.22</span>: Segregation of networks</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;security_group_id&#34;: &#34;sg-0300dbexposed&#34;,
+  &#34;protocol&#34;: &#34;tcp&#34;,
+  &#34;from_port&#34;: 5432,
+  &#34;to_port&#34;: 5432,
+  &#34;sources&#34;: [
+    &#34;0.0.0.0/0&#34;
+  ],
+  &#34;attached&#34;: true,
+  &#34;in_public_path&#34;: false,
+  &#34;network_context&#34;: &#34;Attached to private/internal instance(s); exposure depends on routing.&#34;,
+  &#34;exposed_database_ports&#34;: [
+    &#34;5432 (PostgreSQL)&#34;
+  ]
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-High">High</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">S3-09 — S3 bucket policy allows unconditional cross-account access</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>73.0</strong>/100 · S3 · ap-south-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-S3-09-31CB8317</span> ·
+        Resource: <span class="mono">acme-finance-invoices-2026</span> (<span class="mono">arn:aws:s3:::acme-finance-invoices-2026</span>) ·
+        Confidence: potential · Exposure: cross_account
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Policy grants access to external AWS account ID(s) without restricting conditions.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Unverified external accounts could access bucket data; verify ownership and apply least-privilege conditions.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Scope cross-account statements to specific IAM role ARNs, minimal actions, and aws:PrincipalOrgID or ExternalId conditions.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC03</span>: Manage permissions for people and machines</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.AA-05</span>: Access permissions and entitlements</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">5.15</span>: Access control</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;cross_account_statements&#34;: [
+    {
+      &#34;sid&#34;: &#34;AllowPartnerCrossAccount&#34;,
+      &#34;external_account_id&#34;: &#34;999888777666&#34;,
+      &#34;principal&#34;: &#34;arn:aws:iam::999888777666:root&#34;,
+      &#34;action&#34;: [
+        &#34;s3:GetObject&#34;,
+        &#34;s3:ListBucket&#34;
+      ],
+      &#34;has_condition&#34;: false
+    }
+  ]
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-High">High</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">IAM-03 — IAM console user &#39;alice-admin&#39; does NOT have MFA enabled</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>73.0</strong>/100 · IAM · global</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-IAM-03-73EB8F20</span> ·
+        Resource: <span class="mono">alice-admin</span> (<span class="mono">arn:aws:iam::123456789012:user/alice-admin</span>) ·
+        Confidence: confirmed · Exposure: account_wide
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Human console users should always be protected by multi-factor authentication.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Phished or reused passwords grant immediate console access without MFA.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enforce MFA registration and adopt AWS IAM Identity Center (SSO) where possible.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">1.10</span>: Ensure MFA is enabled for all IAM users with console password</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC02</span>: Manage authentication for people and machines</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.AA-03</span>: Authentication management</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.5</span>: Secure authentication</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;has_console_password&#34;: true,
+  &#34;mfa_device_count&#34;: 0
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-High">High</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">IAM-05 — IAM access key on &#39;alice-admin&#39; is 185 days old (&gt; 90 days)</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>73.0</strong>/100 · IAM · global</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-IAM-05-D4B19D6F</span> ·
+        Resource: <span class="mono">alice-admin</span> (<span class="mono">arn:aws:iam::123456789012:user/alice-admin</span>) ·
+        Confidence: confirmed · Exposure: account_wide
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Long-lived static IAM access keys increase exposure window if leaked.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Unrotated static keys can persist undetected in repos, laptops, or CI logs.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Rotate the access key or replace static keys with temporary STS / IAM role credentials.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">1.14</span>: Ensure access keys are rotated every 90 days or less</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC02</span>: Manage authentication for people and machines</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">5.17</span>: Authentication information</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;access_key_id&#34;: &#34;AKIA************MPLE&#34;,
+  &#34;status&#34;: &#34;Active&#34;,
+  &#34;age_days&#34;: 185,
+  &#34;max_age_days&#34;: 90
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-High">High</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">IAM-10 — Risky trust policy on IAM role &#39;ExternalVendorAuditRole&#39;</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>73.0</strong>/100 · IAM · global</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-IAM-10-00B9D9E5</span> ·
+        Resource: <span class="mono">ExternalVendorAuditRole</span> (<span class="mono">arn:aws:iam::123456789012:role/ExternalVendorAuditRole</span>) ·
+        Confidence: potential · Exposure: cross_account
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Role trust policy allows wildcard or unrestricted cross-account role assumption.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Unauthorized external identities may assume this role (confused deputy or cross-account takeover).</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Restrict Principal to explicit trusted ARNs and enforce sts:ExternalId or aws:PrincipalOrgID conditions.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC03</span>: Manage permissions for people and machines</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.AA-05</span>: Access permissions and entitlements</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">5.15</span>: Access control</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;risky_trust_statements&#34;: [
+    {
+      &#34;issue&#34;: &#34;external_account_no_external_id_or_org&#34;,
+      &#34;principal&#34;: &#34;arn:aws:iam::444555666777:root&#34;,
+      &#34;external_account_id&#34;: &#34;444555666777&#34;,
+      &#34;has_condition&#34;: false,
+      &#34;severity&#34;: &#34;High&#34;
+    }
+  ],
+  &#34;trust_policy&#34;: {
+    &#34;Version&#34;: &#34;2012-10-17&#34;,
+    &#34;Statement&#34;: [
+      {
+        &#34;Effect&#34;: &#34;Allow&#34;,
+        &#34;Principal&#34;: {
+          &#34;AWS&#34;: &#34;arn:aws:iam::444555666777:root&#34;
+        },
+        &#34;Action&#34;: &#34;sts:AssumeRole&#34;
+      }
+    ]
+  }
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-High">High</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">IAM-11 — Potential privilege escalation permissions on user &#39;legacy-ci-bot&#39;</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>72.0</strong>/100 · IAM · global</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-IAM-11-808BF293</span> ·
+        Resource: <span class="mono">legacy-ci-bot (DeployWithPassRole)</span> (<span class="mono">arn:aws:iam::123456789012:user/legacy-ci-bot</span>) ·
+        Confidence: potential · Exposure: account_wide
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Policy &#39;DeployWithPassRole&#39; includes action(s) commonly involved in IAM privilege escalation paths. Verify whether SCPs, permission boundaries, or resource conditions prevent abuse.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> A compromised principal may escalate privileges to full account administrator.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Scope IAM mutation and iam:PassRole permissions to specific ARNs, apply permissions boundaries, and enforce least privilege.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC03</span>: Manage permissions for people and machines</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.2</span>: Privileged access rights</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;principal_name&#34;: &#34;legacy-ci-bot&#34;,
+  &#34;policy_name&#34;: &#34;DeployWithPassRole&#34;,
+  &#34;policy_source&#34;: &#34;inline&#34;,
+  &#34;escalation_actions&#34;: [
+    &#34;ec2:runinstances&#34;,
+    &#34;iam:attachuserpolicy&#34;,
+    &#34;iam:passrole&#34;
+  ],
+  &#34;policy_has_explicit_deny&#34;: false
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-High">High</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">CT-01 — No active multi-region CloudTrail trail found</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>69.0</strong>/100 · CloudTrail · global</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-CT-01-ED8F7465</span> ·
+        Resource: <span class="mono">Account CloudTrail</span> (<span class="mono">arn:aws:cloudtrail::123456789012:trail/*</span>) ·
+        Confidence: confirmed · Exposure: account_wide
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> CloudTrail records AWS API activity for auditability and incident response.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Without multi-region logging, attacker actions in unmonitored regions go undetected.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Create and enable a multi-region CloudTrail trail delivering logs to a dedicated encrypted S3 bucket.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">3.1</span>: Ensure CloudTrail is enabled in all regions</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC04</span>: Detect and investigate security events</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.15</span>: Logging</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;trails_count&#34;: 1,
+  &#34;active_multi_region_trails&#34;: []
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-High">High</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">RDS-01 — RDS instance &#39;acme-orders-prod-db&#39; storage is UNENCRYPTED</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>69.0</strong>/100 · RDS · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-RDS-01-5B4AA2B8</span> ·
+        Resource: <span class="mono">acme-orders-prod-db</span> (<span class="mono">arn:aws:rds:us-east-1:123456789012:db:acme-orders-prod-db</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Verifies encryption at rest for Amazon RDS database instances.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Unencrypted relational databases expose sensitive business data in backups and storage.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Create an encrypted snapshot copy and restore to an encrypted RDS instance.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">2.3.1</span>: Ensure encryption is enabled for RDS instances</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC08</span>: Protect data at rest</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.24</span>: Use of cryptography</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;engine&#34;: &#34;postgres&#34;,
+  &#34;storage_encrypted&#34;: false
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">IAM-09 — Weak IAM account password policy</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>50.0</strong>/100 · IAM · global</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-IAM-09-41E33833</span> ·
+        Resource: <span class="mono">IAM Password Policy</span> (<span class="mono">arn:aws:iam::123456789012:root</span>) ·
+        Confidence: confirmed · Exposure: account_wide
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Evaluates minimum length, character complexity, reuse prevention, and expiration.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Weak password policies increase susceptibility to brute-force and credential stuffing.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Set minimum length &gt;= 14, require uppercase/lowercase/numbers/symbols, prevent reuse of 24 passwords, and configure expiration per organizational policy.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">1.8</span>: Ensure IAM password policy requires minimum length of 14+</li>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">1.9</span>: Ensure IAM password policy prevents password reuse</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC02</span>: Manage authentication for people and machines</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">5.17</span>: Authentication information</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;policy&#34;: {
+    &#34;MinimumPasswordLength&#34;: 8,
+    &#34;RequireSymbols&#34;: false,
+    &#34;RequireNumbers&#34;: true,
+    &#34;RequireUppercaseCharacters&#34;: true,
+    &#34;RequireLowercaseCharacters&#34;: true,
+    &#34;PasswordReusePrevention&#34;: 2,
+    &#34;MaxPasswordAge&#34;: 0
+  },
+  &#34;issues&#34;: [
+    &#34;MinimumPasswordLength=8 (&lt; 14)&#34;,
+    &#34;RequireSymbols disabled&#34;,
+    &#34;PasswordReusePrevention=2 (&lt; 24)&#34;,
+    &#34;MaxPasswordAge=0 (should be &lt;= 90 days)&#34;
+  ]
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">EC2-09 — EC2 instance has public IP address (54.210.88.14)</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>49.0</strong>/100 · EC2 · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-EC2-09-B8003665</span> ·
+        Resource: <span class="mono">prod-web-bastion-01</span> (<span class="mono">arn:aws:ec2:us-east-1:123456789012:instance/i-0abc1234567890001</span>) ·
+        Confidence: confirmed · Exposure: internet_potential
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Instance state is &#39;running&#39; with direct public IPv4 assignment.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Directly addressable instances enlarge the perimeter attack surface compared to private subnet workloads behind a load balancer.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Move internal compute instances to private subnets and expose only required web tiers via ALB/NLB.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC05</span>: Protect network resources</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.22</span>: Segregation of networks</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;public_ip&#34;: &#34;54.210.88.14&#34;,
+  &#34;state&#34;: &#34;running&#34;,
+  &#34;subnet_id&#34;: &#34;subnet-pub-001&#34;
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">EC2-09 — EC2 instance has public IP address (35.80.12.99)</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>49.0</strong>/100 · EC2 · us-west-2</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-EC2-09-BC2575DA</span> ·
+        Resource: <span class="mono">win-jumpbox-west</span> (<span class="mono">arn:aws:ec2:us-west-2:123456789012:instance/i-0west123456789001</span>) ·
+        Confidence: confirmed · Exposure: internet_potential
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Instance state is &#39;running&#39; with direct public IPv4 assignment.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Directly addressable instances enlarge the perimeter attack surface compared to private subnet workloads behind a load balancer.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Move internal compute instances to private subnets and expose only required web tiers via ALB/NLB.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC05</span>: Protect network resources</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.22</span>: Segregation of networks</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;public_ip&#34;: &#34;35.80.12.99&#34;,
+  &#34;state&#34;: &#34;running&#34;,
+  &#34;subnet_id&#34;: &#34;subnet-west-pub-01&#34;
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">S3-05 — S3 bucket missing explicit default encryption configuration</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>48.0</strong>/100 · S3 · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-S3-05-D4AE8325</span> ·
+        Resource: <span class="mono">acme-prod-customer-exports</span> (<span class="mono">arn:aws:s3:::acme-prod-customer-exports</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> No explicit ServerSideEncryptionConfiguration was detected on this bucket.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Lack of explicit encryption policy weakens defense-in-depth and may fail compliance audits.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Configure explicit default encryption using SSE-KMS (aws:kms) or SSE-S3 (AES256) with BucketKeyEnabled.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC08</span>: Protect data at rest</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.DS-01</span>: Data-at-rest protection</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.24</span>: Use of cryptography</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;encryption&#34;: null
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">S3-08 — S3 bucket policy does not explicitly deny HTTP (insecure transport)</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>48.0</strong>/100 · S3 · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-S3-08-87952A4E</span> ·
+        Resource: <span class="mono">acme-prod-customer-exports</span> (<span class="mono">arn:aws:s3:::acme-prod-customer-exports</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Checks for a Deny policy statement blocking requests where aws:SecureTransport is false.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Clients could accidentally transmit sensitive data over unencrypted HTTP connections.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Add a bucket policy statement with Effect=&#39;Deny&#39;, Principal=&#39;*&#39;, Action=&#39;s3:*&#39;, and Condition Bool aws:SecureTransport=&#39;false&#39;.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">2.1.1</span>: Ensure S3 bucket policy denies HTTP requests</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC09</span>: Protect data in transit</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.DS-02</span>: Data-in-transit protection</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.24</span>: Use of cryptography</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;https_enforced&#34;: false,
+  &#34;has_policy&#34;: true
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">S3-08 — S3 bucket policy does not explicitly deny HTTP (insecure transport)</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>48.0</strong>/100 · S3 · us-west-2</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-S3-08-8EBD71C4</span> ·
+        Resource: <span class="mono">acme-app-static-assets</span> (<span class="mono">arn:aws:s3:::acme-app-static-assets</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Checks for a Deny policy statement blocking requests where aws:SecureTransport is false.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Clients could accidentally transmit sensitive data over unencrypted HTTP connections.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Add a bucket policy statement with Effect=&#39;Deny&#39;, Principal=&#39;*&#39;, Action=&#39;s3:*&#39;, and Condition Bool aws:SecureTransport=&#39;false&#39;.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">2.1.1</span>: Ensure S3 bucket policy denies HTTP requests</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC09</span>: Protect data in transit</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.DS-02</span>: Data-in-transit protection</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.24</span>: Use of cryptography</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;https_enforced&#34;: false,
+  &#34;has_policy&#34;: true
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">IAM-04 — Unused IAM user &#39;legacy-ci-bot&#39; (inactive 140 days)</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>47.0</strong>/100 · IAM · global</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-IAM-04-0BC91551</span> ·
+        Resource: <span class="mono">legacy-ci-bot</span> (<span class="mono">arn:aws:iam::123456789012:user/legacy-ci-bot</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> User has shown no recorded password or access key usage in over 90 days.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Stale identities retain unnecessary access and are rarely monitored for compromise.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Disable or remove unused IAM users after confirming no active dependency exists.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">1.12</span>: Ensure credentials unused for 45+ days are disabled</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC02</span>: Manage authentication for people and machines</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">5.18</span>: Access rights</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;last_activity_days_ago&#34;: 140,
+  &#34;threshold_days&#34;: 90
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">EC2-06 — EBS volume is unencrypted</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>46.0</strong>/100 · EC2 · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-EC2-06-97991003</span> ·
+        Resource: <span class="mono">vol-001122334455aa01</span> (<span class="mono">arn:aws:ec2:us-east-1:123456789012:volume/vol-001122334455aa01</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Checks EBS volume encryption at rest.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Unencrypted storage increases risk of data exposure and fails encryption-at-rest compliance requirements.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enable EBS encryption by default per region and migrate data to encrypted replacement volumes.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">2.2.1</span>: Ensure EBS volume encryption is enabled</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC08</span>: Protect data at rest</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.DS-01</span>: Data-at-rest protection</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.24</span>: Use of cryptography</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;encrypted&#34;: false,
+  &#34;size_gb&#34;: 100,
+  &#34;state&#34;: &#34;in-use&#34;
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">EC2-07 — EBS snapshot is unencrypted</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>46.0</strong>/100 · EC2 · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-EC2-07-3AF4AB01</span> ·
+        Resource: <span class="mono">snap-0987654321fedcba1</span> (<span class="mono">arn:aws:ec2:us-east-1:123456789012:snapshot/snap-0987654321fedcba1</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Snapshot lacks encryption at rest.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Unencrypted snapshots risk leaking sensitive disk images if copied or shared.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Copy the snapshot with encryption enabled and delete the unencrypted copy.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC08</span>: Protect data at rest</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.DS-01</span>: Data-at-rest protection</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.24</span>: Use of cryptography</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;encrypted&#34;: false,
+  &#34;description&#34;: &#34;Legacy DB backup snapshot&#34;
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">CT-02 — CloudTrail log file validation disabled on 1 trail(s)</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>46.0</strong>/100 · CloudTrail · global</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-CT-02-C35EF6E6</span> ·
+        Resource: <span class="mono">CloudTrail Integrity</span> (<span class="mono">arn:aws:cloudtrail::123456789012:trail/*</span>) ·
+        Confidence: confirmed · Exposure: account_wide
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Log file validation cryptographically detects tampering or deletion of audit logs.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Log tampering during an incident may go undetected.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enable LogFileValidationEnabled on every CloudTrail trail.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">3.2</span>: Ensure CloudTrail log file validation is enabled</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC04</span>: Detect and investigate security events</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.15</span>: Logging</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;unvalidated_trails&#34;: [
+    &#34;org-primary-trail&#34;
+  ]
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">GD-01 — GuardDuty is disabled in us-west-2</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>43.0</strong>/100 · GuardDuty · us-west-2</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-GD-01-B93DE00D</span> ·
+        Resource: <span class="mono">GuardDuty (us-west-2)</span> (<span class="mono">arn:aws:guardduty:us-west-2:123456789012:detector/*</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Amazon GuardDuty provides continuous threat detection across CloudTrail, VPC Flow, and DNS logs.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Reduced threat detection capability for compromised credentials, crypto-mining, and anomalous traffic.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enable Amazon GuardDuty in us-west-2 (or centrally via AWS Organizations delegated administrator).</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC04</span>: Detect and investigate security events</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">DE.CM-09</span>: Computing hardware and software monitoring</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.16</span>: Monitoring activities</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;region&#34;: &#34;us-west-2&#34;,
+  &#34;enabled&#34;: false,
+  &#34;detector_id&#34;: null
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">GD-01 — GuardDuty is disabled in ap-south-1</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>43.0</strong>/100 · GuardDuty · ap-south-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-GD-01-AA8E5F72</span> ·
+        Resource: <span class="mono">GuardDuty (ap-south-1)</span> (<span class="mono">arn:aws:guardduty:ap-south-1:123456789012:detector/*</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Amazon GuardDuty provides continuous threat detection across CloudTrail, VPC Flow, and DNS logs.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Reduced threat detection capability for compromised credentials, crypto-mining, and anomalous traffic.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enable Amazon GuardDuty in ap-south-1 (or centrally via AWS Organizations delegated administrator).</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC04</span>: Detect and investigate security events</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">DE.CM-09</span>: Computing hardware and software monitoring</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.16</span>: Monitoring activities</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;region&#34;: &#34;ap-south-1&#34;,
+  &#34;enabled&#34;: false,
+  &#34;detector_id&#34;: null
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">CFG-01 — AWS Config is not recording in us-west-2</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>43.0</strong>/100 · Config · us-west-2</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-CFG-01-54C9D7C1</span> ·
+        Resource: <span class="mono">AWS Config (us-west-2)</span> (<span class="mono">arn:aws:config:us-west-2:123456789012:config-recorder/*</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> AWS Config tracks resource configuration history and enables drift detection.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Lack of configuration history impedes compliance audits and root-cause analysis.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enable an AWS Config recorder in us-west-2.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">3.5</span>: Ensure AWS Config is enabled in all regions</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC04</span>: Detect and investigate security events</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.9</span>: Configuration management</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;region&#34;: &#34;us-west-2&#34;,
+  &#34;recording&#34;: false
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">CFG-01 — AWS Config is not recording in ap-south-1</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>43.0</strong>/100 · Config · ap-south-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-CFG-01-5231D6EE</span> ·
+        Resource: <span class="mono">AWS Config (ap-south-1)</span> (<span class="mono">arn:aws:config:ap-south-1:123456789012:config-recorder/*</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> AWS Config tracks resource configuration history and enables drift detection.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Lack of configuration history impedes compliance audits and root-cause analysis.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enable an AWS Config recorder in ap-south-1.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">3.5</span>: Ensure AWS Config is enabled in all regions</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC04</span>: Detect and investigate security events</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.9</span>: Configuration management</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;region&#34;: &#34;ap-south-1&#34;,
+  &#34;recording&#34;: false
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">S3-06 — S3 bucket versioning is Suspended</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>40.0</strong>/100 · S3 · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-S3-06-093FAD5C</span> ·
+        Resource: <span class="mono">acme-prod-customer-exports</span> (<span class="mono">arn:aws:s3:::acme-prod-customer-exports</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Versioning protects against accidental deletion, overwrite, and ransomware tampering.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Without versioning, overwritten or deleted objects cannot be recovered directly from S3.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enable S3 Versioning on the bucket and pair it with lifecycle expiration policies to control storage cost.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC08</span>: Protect data at rest</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.DS-11</span>: Backups of data</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.13</span>: Information backup</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;versioning_status&#34;: &#34;Suspended&#34;
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">S3-06 — S3 bucket versioning is Disabled</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>40.0</strong>/100 · S3 · us-west-2</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-S3-06-A4CD43CF</span> ·
+        Resource: <span class="mono">acme-app-static-assets</span> (<span class="mono">arn:aws:s3:::acme-app-static-assets</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Versioning protects against accidental deletion, overwrite, and ransomware tampering.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Without versioning, overwritten or deleted objects cannot be recovered directly from S3.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enable S3 Versioning on the bucket and pair it with lifecycle expiration policies to control storage cost.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC08</span>: Protect data at rest</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.DS-11</span>: Backups of data</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.13</span>: Information backup</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;versioning_status&#34;: &#34;Disabled&#34;
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">KMS-01 — KMS key automatic rotation DISABLED (22222222...)</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>40.0</strong>/100 · KMS · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-KMS-01-9938B9F2</span> ·
+        Resource: <span class="mono">22222222-dddd-eeee-ffff-000000000002</span> (<span class="mono">arn:aws:kms:us-east-1:123456789012:key/22222222-dddd-eeee-ffff-000000000002</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Customer-managed symmetric KMS keys should enable annual automatic key rotation.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Cryptographic keys that never rotate increase exposure risk over long lifespans.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enable automatic annual key rotation on the customer-managed KMS key.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">3.6</span>: Ensure rotation for customer-created symmetric CMKs is enabled</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC08</span>: Protect data at rest</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.24</span>: Use of cryptography</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;key_id&#34;: &#34;22222222-dddd-eeee-ffff-000000000002&#34;,
+  &#34;rotation_enabled&#34;: false,
+  &#34;key_state&#34;: &#34;Enabled&#34;
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Medium">Medium</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">IAM-07 — IAM user &#39;legacy-ci-bot&#39; has service wildcard Allow with Condition</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>38.0</strong>/100 · IAM · global</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-IAM-07-E5C1B241</span> ·
+        Resource: <span class="mono">legacy-ci-bot (DeployWithPassRole)</span> (<span class="mono">arn:aws:iam::123456789012:user/legacy-ci-bot</span>) ·
+        Confidence: potential · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Policy &#39;DeployWithPassRole&#39; (inline) grants overly broad wildcard actions on Resource &#39;*&#39;. Condition keys partially constrain execution; evaluate carefully. Effective permissions also depend on SCPs and permission boundaries.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Excessive wildcard permissions widen blast radius if this identity or workload is compromised.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Replace wildcard actions/resources with specific least-privilege actions and resource ARNs. Validate effective access with IAM Access Analyzer.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>CIS AWS Foundations Benchmark v3.0 — <span class="mono">1.16</span>: Ensure IAM policies that allow full *:* admin privileges are not attached</li>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC03</span>: Manage permissions for people and machines</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">PR.AA-05</span>: Access permissions and entitlements</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.2</span>: Privileged access rights</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;principal_type&#34;: &#34;User&#34;,
+  &#34;principal_name&#34;: &#34;legacy-ci-bot&#34;,
+  &#34;policy_name&#34;: &#34;DeployWithPassRole&#34;,
+  &#34;policy_source&#34;: &#34;inline&#34;,
+  &#34;actions&#34;: [
+    &#34;s3:*&#34;
+  ],
+  &#34;resources&#34;: [
+    &#34;*&#34;
+  ],
+  &#34;has_condition&#34;: true,
+  &#34;condition&#34;: {
+    &#34;IpAddress&#34;: {
+      &#34;aws:SourceIp&#34;: &#34;10.0.0.0/8&#34;
+    }
+  },
+  &#34;policy_has_explicit_deny&#34;: false
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Low">Low</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">SH-01 — AWS Security Hub is disabled in us-west-2</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>23.0</strong>/100 · SecurityHub · us-west-2</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-SH-01-B37E890B</span> ·
+        Resource: <span class="mono">Security Hub (us-west-2)</span> (<span class="mono">arn:aws:securityhub:us-west-2:123456789012:hub/default</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Security Hub aggregates security findings and automates compliance standard checks.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Fragmented security monitoring across regions and AWS services.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enable AWS Security Hub in us-west-2 with CIS and AWS FSBP standards.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC04</span>: Detect and investigate security events</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.16</span>: Monitoring activities</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;region&#34;: &#34;us-west-2&#34;,
+  &#34;enabled&#34;: false
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Low">Low</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">SH-01 — AWS Security Hub is disabled in ap-south-1</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>23.0</strong>/100 · SecurityHub · ap-south-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-SH-01-E0F680E6</span> ·
+        Resource: <span class="mono">Security Hub (ap-south-1)</span> (<span class="mono">arn:aws:securityhub:ap-south-1:123456789012:hub/default</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Security Hub aggregates security findings and automates compliance standard checks.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Fragmented security monitoring across regions and AWS services.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enable AWS Security Hub in ap-south-1 with CIS and AWS FSBP standards.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC04</span>: Detect and investigate security events</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.16</span>: Monitoring activities</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;region&#34;: &#34;ap-south-1&#34;,
+  &#34;enabled&#34;: false
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Low">Low</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">IAM-06 — Inactive IAM access key on user &#39;legacy-ci-bot&#39;</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>20.0</strong>/100 · IAM · global</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-IAM-06-65BA8F51</span> ·
+        Resource: <span class="mono">legacy-ci-bot</span> (<span class="mono">arn:aws:iam::123456789012:user/legacy-ci-bot</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Inactive access key should be removed if no longer needed to reduce credential clutter.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Inactive keys may be inadvertently re-enabled with old privileges.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Delete obsolete inactive access keys.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC02</span>: Manage authentication for people and machines</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">5.16</span>: Identity management</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;access_key_id&#34;: &#34;AKIA************0002&#34;,
+  &#34;status&#34;: &#34;Inactive&#34;,
+  &#34;age_days&#34;: 220
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Low">Low</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">S3-07 — S3 server access logging disabled</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>19.0</strong>/100 · S3 · us-east-1</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-S3-07-A583D35C</span> ·
+        Resource: <span class="mono">acme-prod-customer-exports</span> (<span class="mono">arn:aws:s3:::acme-prod-customer-exports</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Server access logging records detailed requests made to the bucket for forensic investigations.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Limited forensic visibility into unauthorized data access or exfiltration attempts.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enable S3 server access logging or CloudTrail S3 data events targeting a secured, centralized log bucket.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC04</span>: Detect and investigate security events</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">DE.CM-03</span>: Monitoring personnel activity and technology usage</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.15</span>: Logging</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;logging&#34;: null
+}</pre>
+    </div>
+    
+    
+    
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-Low">Low</span>
+          <span class="badge out-FAIL">FAIL</span>
+          <strong style="margin-left:6px;">S3-07 — S3 server access logging disabled</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>19.0</strong>/100 · S3 · us-west-2</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">SIM-S3-07-3F57FA84</span> ·
+        Resource: <span class="mono">acme-app-static-assets</span> (<span class="mono">arn:aws:s3:::acme-app-static-assets</span>) ·
+        Confidence: confirmed · Exposure: internal
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> Server access logging records detailed requests made to the bucket for forensic investigations.</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> Limited forensic visibility into unauthorized data access or exfiltration attempts.</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> Enable S3 server access logging or CloudTrail S3 data events targeting a secured, centralized log bucket.</p>
+      
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          
+          <li>AWS Well-Architected Security Pillar — <span class="mono">SEC04</span>: Detect and investigate security events</li>
+          
+          <li>NIST CSF v2.0 — <span class="mono">DE.CM-03</span>: Monitoring personnel activity and technology usage</li>
+          
+          <li>ISO/IEC 27001:2022 Annex A — <span class="mono">8.15</span>: Logging</li>
+          
+        </ul>
+      </div>
+      
+      <h3>Technical Evidence</h3>
+      <pre>{
+  &#34;logging&#34;: null
+}</pre>
+    </div>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    <h2>6. Resource Inventory (38)</h2>
+    <table>
+      <tr>
+        <th>Service</th>
+        <th>Type</th>
+        <th>Resource ID</th>
+        <th>Name</th>
+        <th>Region</th>
+      </tr>
+      
+      <tr>
+        <td>S3</td>
+        <td>S3Bucket</td>
+        <td class="mono">acme-prod-customer-exports</td>
+        <td>acme-prod-customer-exports</td>
+        <td class="mono">us-east-1</td>
+      </tr>
+      
+      <tr>
+        <td>S3</td>
+        <td>S3Bucket</td>
+        <td class="mono">acme-finance-invoices-2026</td>
+        <td>acme-finance-invoices-2026</td>
+        <td class="mono">ap-south-1</td>
+      </tr>
+      
+      <tr>
+        <td>S3</td>
+        <td>S3Bucket</td>
+        <td class="mono">acme-app-static-assets</td>
+        <td>acme-app-static-assets</td>
+        <td class="mono">us-west-2</td>
+      </tr>
+      
+      <tr>
+        <td>EC2</td>
+        <td>SecurityGroup</td>
+        <td class="mono">sg-0100webpublic</td>
+        <td>prod-web-ssh-open</td>
+        <td class="mono">us-east-1</td>
+      </tr>
+      
+      <tr>
+        <td>EC2</td>
+        <td>SecurityGroup</td>
+        <td class="mono">sg-0200legacyall</td>
+        <td>legacy-allow-all</td>
+        <td class="mono">us-east-1</td>
+      </tr>
+      
+      <tr>
+        <td>EC2</td>
+        <td>SecurityGroup</td>
+        <td class="mono">sg-0300dbexposed</td>
+        <td>analytics-postgres-sg</td>
+        <td class="mono">us-east-1</td>
+      </tr>
+      
+      <tr>
+        <td>EC2</td>
+        <td>EC2Instance</td>
+        <td class="mono">i-0abc1234567890001</td>
+        <td>prod-web-bastion-01</td>
+        <td class="mono">us-east-1</td>
+      </tr>
+      
+      <tr>
+        <td>EC2</td>
+        <td>EC2Instance</td>
+        <td class="mono">i-0abc1234567890002</td>
+        <td>internal-worker-02</td>
+        <td class="mono">us-east-1</td>
+      </tr>
+      
+      <tr>
+        <td>EC2</td>
+        <td>EBSVolume</td>
+        <td class="mono">vol-001122334455aa01</td>
+        <td>vol-001122334455aa01</td>
+        <td class="mono">us-east-1</td>
+      </tr>
+      
+      <tr>
+        <td>EC2</td>
+        <td>EBSVolume</td>
+        <td class="mono">vol-001122334455aa02</td>
+        <td>vol-001122334455aa02</td>
+        <td class="mono">us-east-1</td>
+      </tr>
+      
+      <tr>
+        <td>EC2</td>
+        <td>EBSSnapshot</td>
+        <td class="mono">snap-0987654321fedcba1</td>
+        <td>snap-0987654321fedcba1</td>
+        <td class="mono">us-east-1</td>
+      </tr>
+      
+      <tr>
+        <td>EC2</td>
+        <td>EBSSnapshot</td>
+        <td class="mono">snap-0987654321fedcba2</td>
+        <td>snap-0987654321fedcba2</td>
+        <td class="mono">us-east-1</td>
+      </tr>
+      
+      <tr>
+        <td>EC2</td>
+        <td>SecurityGroup</td>
+        <td class="mono">sg-0400rdpopen</td>
+        <td>windows-jumpbox-rdp</td>
+        <td class="mono">us-west-2</td>
+      </tr>
+      
+      <tr>
+        <td>EC2</td>
+        <td>EC2Instance</td>
+        <td class="mono">i-0west123456789001</td>
+        <td>win-jumpbox-west</td>
+        <td class="mono">us-west-2</td>
+      </tr>
+      
+      <tr>
+        <td>EC2</td>
+        <td>EBSVolume</td>
+        <td class="mono">vol-west-encrypted-01</td>
+        <td>vol-west-encrypted-01</td>
+        <td class="mono">us-west-2</td>
+      </tr>
+      
+      <tr>
+        <td>EC2</td>
+        <td>SecurityGroup</td>
+        <td class="mono">sg-0500internal</td>
+        <td>mumbai-app-internal</td>
+        <td class="mono">ap-south-1</td>
+      </tr>
+      
+      <tr>
+        <td>EC2</td>
+        <td>EBSVolume</td>
+        <td class="mono">vol-ap-encrypted-01</td>
+        <td>vol-ap-encrypted-01</td>
+        <td class="mono">ap-south-1</td>
+      </tr>
+      
+      <tr>
+        <td>IAM</td>
+        <td>IAMAccountSummary</td>
+        <td class="mono">iam-account-root</td>
+        <td>AWS Root Account</td>
+        <td class="mono">global</td>
+      </tr>
+      
+      <tr>
+        <td>IAM</td>
+        <td>IAMUser</td>
+        <td class="mono">alice-admin</td>
+        <td>alice-admin</td>
+        <td class="mono">global</td>
+      </tr>
+      
+      <tr>
+        <td>IAM</td>
+        <td>IAMUser</td>
+        <td class="mono">legacy-ci-bot</td>
+        <td>legacy-ci-bot</td>
+        <td class="mono">global</td>
+      </tr>
+      
+      <tr>
+        <td>IAM</td>
+        <td>IAMUser</td>
+        <td class="mono">bob-readonly</td>
+        <td>bob-readonly</td>
+        <td class="mono">global</td>
+      </tr>
+      
+      <tr>
+        <td>IAM</td>
+        <td>IAMGroup</td>
+        <td class="mono">admins</td>
+        <td>admins</td>
+        <td class="mono">global</td>
+      </tr>
+      
+      <tr>
+        <td>IAM</td>
+        <td>IAMRole</td>
+        <td class="mono">ExternalVendorAuditRole</td>
+        <td>ExternalVendorAuditRole</td>
+        <td class="mono">global</td>
+      </tr>
+      
+      <tr>
+        <td>IAM</td>
+        <td>IAMRole</td>
+        <td class="mono">UnsafeWildcardTrustRole</td>
+        <td>UnsafeWildcardTrustRole</td>
+        <td class="mono">global</td>
+      </tr>
+      
+      <tr>
+        <td>CloudTrail</td>
+        <td>CloudTrail</td>
+        <td class="mono">org-primary-trail</td>
+        <td>org-primary-trail</td>
+        <td class="mono">us-east-1</td>
+      </tr>
+      
+      <tr>
+        <td>GuardDuty</td>
+        <td>GuardDutyDetector</td>
+        <td class="mono">gd-det-useast1</td>
+        <td>GuardDuty (us-east-1)</td>
+        <td class="mono">us-east-1</td>
+      </tr>
+      
+      <tr>
+        <td>GuardDuty</td>
+        <td>GuardDutyDetector</td>
+        <td class="mono">guardduty-us-west-2</td>
+        <td>GuardDuty (us-west-2)</td>
+        <td class="mono">us-west-2</td>
+      </tr>
+      
+      <tr>
+        <td>GuardDuty</td>
+        <td>GuardDutyDetector</td>
+        <td class="mono">guardduty-ap-south-1</td>
+        <td>GuardDuty (ap-south-1)</td>
+        <td class="mono">ap-south-1</td>
+      </tr>
+      
+      <tr>
+        <td>Config</td>
+        <td>ConfigRecorder</td>
+        <td class="mono">default</td>
+        <td>AWS Config (us-east-1)</td>
+        <td class="mono">us-east-1</td>
+      </tr>
+      
+      <tr>
+        <td>Config</td>
+        <td>ConfigRecorder</td>
+        <td class="mono">config-us-west-2</td>
+        <td>AWS Config (us-west-2)</td>
+        <td class="mono">us-west-2</td>
+      </tr>
+      
+      <tr>
+        <td>Config</td>
+        <td>ConfigRecorder</td>
+        <td class="mono">config-ap-south-1</td>
+        <td>AWS Config (ap-south-1)</td>
+        <td class="mono">ap-south-1</td>
+      </tr>
+      
+      <tr>
+        <td>SecurityHub</td>
+        <td>SecurityHub</td>
+        <td class="mono">securityhub-us-east-1</td>
+        <td>Security Hub (us-east-1)</td>
+        <td class="mono">us-east-1</td>
+      </tr>
+      
+      <tr>
+        <td>SecurityHub</td>
+        <td>SecurityHub</td>
+        <td class="mono">securityhub-us-west-2</td>
+        <td>Security Hub (us-west-2)</td>
+        <td class="mono">us-west-2</td>
+      </tr>
+      
+      <tr>
+        <td>SecurityHub</td>
+        <td>SecurityHub</td>
+        <td class="mono">securityhub-ap-south-1</td>
+        <td>Security Hub (ap-south-1)</td>
+        <td class="mono">ap-south-1</td>
+      </tr>
+      
+      <tr>
+        <td>RDS</td>
+        <td>RDSInstance</td>
+        <td class="mono">acme-orders-prod-db</td>
+        <td>acme-orders-prod-db</td>
+        <td class="mono">us-east-1</td>
+      </tr>
+      
+      <tr>
+        <td>RDS</td>
+        <td>RDSInstance</td>
+        <td class="mono">acme-analytics-private</td>
+        <td>acme-analytics-private</td>
+        <td class="mono">ap-south-1</td>
+      </tr>
+      
+      <tr>
+        <td>KMS</td>
+        <td>KMSKey</td>
+        <td class="mono">11111111-aaaa-bbbb-cccc-000000000001</td>
+        <td>11111111-aaaa-bbbb-cccc-000000000001</td>
+        <td class="mono">ap-south-1</td>
+      </tr>
+      
+      <tr>
+        <td>KMS</td>
+        <td>KMSKey</td>
+        <td class="mono">22222222-dddd-eeee-ffff-000000000002</td>
+        <td>22222222-dddd-eeee-ffff-000000000002</td>
+        <td class="mono">us-east-1</td>
+      </tr>
+      
+    </table>
+
+    <h2>7. Compliance Alignment Summary</h2>
+    <p class="meta">Compliance mappings are informational alignment references to publicly documented framework controls (CIS AWS Foundations Benchmark v3.0, AWS Well-Architected Security Pillar, NIST CSF v2.0, ISO/IEC 27001:2022 Annex A). They do not constitute formal certification, attestation, or complete control coverage.</p>
+    <table>
+      <tr>
+        <th>Framework</th>
+        <th>Control</th>
+        <th>Title</th>
+        <th>Pass</th>
+        <th>Fail</th>
+        <th>Unknown/Error</th>
+      </tr>
+      
+      <tr>
+        <td>AWS Well-Architected Security Pillar</td>
+        <td class="mono">SEC02</td>
+        <td>Manage authentication for people and machines</td>
+        <td>1</td>
+        <td>7</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>AWS Well-Architected Security Pillar</td>
+        <td class="mono">SEC03</td>
+        <td>Manage permissions for people and machines</td>
+        <td>2</td>
+        <td>9</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>AWS Well-Architected Security Pillar</td>
+        <td class="mono">SEC04</td>
+        <td>Detect and investigate security events</td>
+        <td>4</td>
+        <td>10</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>AWS Well-Architected Security Pillar</td>
+        <td class="mono">SEC05</td>
+        <td>Protect network resources</td>
+        <td>2</td>
+        <td>7</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>AWS Well-Architected Security Pillar</td>
+        <td class="mono">SEC06</td>
+        <td>Protect compute resources</td>
+        <td>2</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>AWS Well-Architected Security Pillar</td>
+        <td class="mono">SEC08</td>
+        <td>Protect data at rest</td>
+        <td>11</td>
+        <td>11</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>AWS Well-Architected Security Pillar</td>
+        <td class="mono">SEC09</td>
+        <td>Protect data in transit</td>
+        <td>1</td>
+        <td>2</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">1.10</td>
+        <td>Ensure MFA is enabled for all IAM users with console password</td>
+        <td>1</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">1.12</td>
+        <td>Ensure credentials unused for 45+ days are disabled</td>
+        <td>0</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">1.14</td>
+        <td>Ensure access keys are rotated every 90 days or less</td>
+        <td>0</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">1.16</td>
+        <td>Ensure IAM policies that allow full *:* admin privileges are not attached</td>
+        <td>0</td>
+        <td>3</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">1.4</td>
+        <td>Ensure no root user account access key exists</td>
+        <td>0</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">1.5</td>
+        <td>Ensure MFA is enabled for the root user account</td>
+        <td>0</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">1.8</td>
+        <td>Ensure IAM password policy requires minimum length of 14+</td>
+        <td>0</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">1.9</td>
+        <td>Ensure IAM password policy prevents password reuse</td>
+        <td>0</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">2.1.1</td>
+        <td>Ensure S3 bucket policy denies HTTP requests</td>
+        <td>1</td>
+        <td>2</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">2.1.4</td>
+        <td>Ensure S3 buckets are configured with Block public access</td>
+        <td>5</td>
+        <td>5</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">2.2.1</td>
+        <td>Ensure EBS volume encryption is enabled</td>
+        <td>3</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">2.3.1</td>
+        <td>Ensure encryption is enabled for RDS instances</td>
+        <td>1</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">2.3.2</td>
+        <td>Ensure RDS instances are not publicly accessible</td>
+        <td>1</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">3.1</td>
+        <td>Ensure CloudTrail is enabled in all regions</td>
+        <td>0</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">3.2</td>
+        <td>Ensure CloudTrail log file validation is enabled</td>
+        <td>0</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">3.5</td>
+        <td>Ensure AWS Config is enabled in all regions</td>
+        <td>1</td>
+        <td>2</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">3.6</td>
+        <td>Ensure rotation for customer-created symmetric CMKs is enabled</td>
+        <td>1</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">5.2</td>
+        <td>Ensure no security groups allow 0.0.0.0/0 to remote admin ports</td>
+        <td>0</td>
+        <td>2</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">5.2</td>
+        <td>Restrict unrestricted ingress from 0.0.0.0/0</td>
+        <td>1</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">5.3</td>
+        <td>Ensure no security groups allow ::/0 to remote admin ports</td>
+        <td>0</td>
+        <td>2</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">5.3</td>
+        <td>Restrict unrestricted ingress from ::/0</td>
+        <td>1</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>CIS AWS Foundations Benchmark v3.0</td>
+        <td class="mono">5.6</td>
+        <td>Ensure EC2 Metadata Service only allows IMDSv2</td>
+        <td>2</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>ISO/IEC 27001:2022 Annex A</td>
+        <td class="mono">5.15</td>
+        <td>Access control</td>
+        <td>0</td>
+        <td>4</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>ISO/IEC 27001:2022 Annex A</td>
+        <td class="mono">5.16</td>
+        <td>Identity management</td>
+        <td>0</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>ISO/IEC 27001:2022 Annex A</td>
+        <td class="mono">5.17</td>
+        <td>Authentication information</td>
+        <td>0</td>
+        <td>2</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>ISO/IEC 27001:2022 Annex A</td>
+        <td class="mono">5.18</td>
+        <td>Access rights</td>
+        <td>0</td>
+        <td>1</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>ISO/IEC 27001:2022 Annex A</td>
+        <td class="mono">8.13</td>
+        <td>Information backup</td>
+        <td>1</td>
+        <td>2</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>ISO/IEC 27001:2022 Annex A</td>
+        <td class="mono">8.15</td>
+        <td>Logging</td>
+        <td>1</td>
+        <td>4</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>ISO/IEC 27001:2022 Annex A</td>
+        <td class="mono">8.16</td>
+        <td>Monitoring activities</td>
+        <td>2</td>
+        <td>4</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>ISO/IEC 27001:2022 Annex A</td>
+        <td class="mono">8.2</td>
+        <td>Privileged access rights</td>
+        <td>0</td>
+        <td>5</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>ISO/IEC 27001:2022 Annex A</td>
+        <td class="mono">8.20</td>
+        <td>Network security</td>
+        <td>2</td>
+        <td>5</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>ISO/IEC 27001:2022 Annex A</td>
+        <td class="mono">8.22</td>
+        <td>Segregation of networks</td>
+        <td>0</td>
+        <td>3</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>ISO/IEC 27001:2022 Annex A</td>
+        <td class="mono">8.24</td>
+        <td>Use of cryptography</td>
+        <td>8</td>
+        <td>7</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>ISO/IEC 27001:2022 Annex A</td>
+        <td class="mono">8.3</td>
+        <td>Information access restriction</td>
+        <td>5</td>
+        <td>5</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>ISO/IEC 27001:2022 Annex A</td>
+        <td class="mono">8.5</td>
+        <td>Secure authentication</td>
+        <td>1</td>
+        <td>2</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>ISO/IEC 27001:2022 Annex A</td>
+        <td class="mono">8.9</td>
+        <td>Configuration management</td>
+        <td>3</td>
+        <td>3</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>NIST CSF v2.0</td>
+        <td class="mono">DE.CM-03</td>
+        <td>Monitoring personnel activity and technology usage</td>
+        <td>1</td>
+        <td>2</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>NIST CSF v2.0</td>
+        <td class="mono">DE.CM-09</td>
+        <td>Computing hardware and software monitoring</td>
+        <td>1</td>
+        <td>2</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>NIST CSF v2.0</td>
+        <td class="mono">PR.AA-03</td>
+        <td>Authentication management</td>
+        <td>1</td>
+        <td>2</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>NIST CSF v2.0</td>
+        <td class="mono">PR.AA-05</td>
+        <td>Access permissions and entitlements</td>
+        <td>2</td>
+        <td>7</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>NIST CSF v2.0</td>
+        <td class="mono">PR.DS-01</td>
+        <td>Data-at-rest protection</td>
+        <td>6</td>
+        <td>5</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>NIST CSF v2.0</td>
+        <td class="mono">PR.DS-02</td>
+        <td>Data-in-transit protection</td>
+        <td>1</td>
+        <td>2</td>
+        <td>0</td>
+      </tr>
+      
+      <tr>
+        <td>NIST CSF v2.0</td>
+        <td class="mono">PR.DS-11</td>
+        <td>Backups of data</td>
+        <td>1</td>
+        <td>2</td>
+        <td>0</td>
+      </tr>
+      
+    </table>
+
+    
+
+    <h2>Audit Limitations</h2>
+    <ul>
+      
+      <li>IAM policy analysis inspects attached managed, inline, group, and role trust policies statically. It cannot resolve AWS Organizations Service Control Policies (SCPs), IAM permissions boundaries, or STS session policies when computing effective access.</li>
+      
+      <li>EC2 security group rules indicate potential network exposure. Actual reachability also depends on Network ACLs, VPC peering/Transit Gateway routes, AWS Network Firewall, host firewalls, and whether a service is listening on the port.</li>
+      
+      <li>S3 checks evaluate account-level and bucket-level Block Public Access, bucket policies, and ACLs. Object-level ACLs, S3 Access Points, and actual object contents are outside the current scope.</li>
+      
+      <li>Missing read permissions (AccessDenied) and failed API calls are explicitly recorded as UNKNOWN or ERROR findings and penalized in the coverage metric — they are never treated as passing security checks.</li>
+      
+      <li>Compliance control mappings provide informational alignment references only and do not constitute formal certification or attestation.</li>
+      
+    </ul>
+
+    <h2>Conclusion</h2>
+    <p>Prioritize remediation of Critical and High findings first, especially publicly exposed storage/network resources, missing MFA, and overly permissive IAM grants. Re-run CloudGuard after applying fixes to verify posture improvements.</p>
+
+    <footer>
+      Generated by CloudGuard AWS Security Auditor v1.0.0 · Print this page or use your browser's "Save as PDF" option for PDF distribution.
+    </footer>
+  </div>
+</body>
+</html>

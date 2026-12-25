@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudGuard Security Audit Report — {{ report.report_metadata.scan_id }}</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --critical: #ef4444;
+      --high: #f97316;
+      --medium: #eab308;
+      --low: #22c55e;
+      --info: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: #0f172a;
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 13px;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 32px;
+    }
+    .banner-demo {
+      background: #422006;
+      border: 1px solid #d97706;
+      color: #fde68a;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      letter-spacing: 0.02em;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; color: #f8fafc; }
+    h2 {
+      margin: 26px 0 12px;
+      font-size: 16px;
+      color: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      page-break-after: avoid;
+    }
+    h3 { margin: 14px 0 6px; font-size: 14px; color: #f1f5f9; }
+    .meta { color: var(--muted); font-size: 12px; }
+    .score-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 20px;
+      text-align: center;
+      min-width: 130px;
+    }
+    .score-val { font-size: 32px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      page-break-inside: avoid;
+    }
+    .card-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card-value { font-size: 20px; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 18px;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+      word-break: break-word;
+    }
+    th {
+      background: #1e293b;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      text-transform: uppercase;
+    }
+    .sev-Critical { background: var(--critical); }
+    .sev-High { background: var(--high); }
+    .sev-Medium { background: #b45309; }
+    .sev-Low { background: #15803d; }
+    .sev-Informational { background: var(--info); }
+    .out-PASS { background: #15803d; }
+    .out-FAIL { background: #b91c1c; }
+    .out-UNKNOWN, .out-ERROR { background: #9333ea; }
+    .finding-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      page-break-inside: avoid;
+    }
+    pre {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #cbd5e1;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+    ul { margin: 6px 0; padding-left: 20px; }
+    footer {
+      margin-top: 32px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    @media print {
+      body { background: #fff; color: #0f172a; }
+      .container { max-width: 100%; padding: 12px; }
+      .card, .score-box, .finding-block { background: #fff; border-color: #cbd5e1; }
+      h1, h2, h3, .card-value { color: #0f172a; }
+      .score-val { color: #0369a1; }
+      th { background: #e2e8f0; color: #0f172a; }
+      td, th { border-color: #cbd5e1; }
+      pre { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+      .banner-demo { background: #fef3c7; color: #92400e; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    {% if report.report_metadata.is_simulated %}
+    <div class="banner-demo">
+      SIMULATED DEMO AUDIT — This report uses fictional AWS demo inventory (Account {{ report.aws_account.account_id }}) and contains NO real AWS account findings.
+    </div>
+    {% endif %}
+
+    <header>
+      <div>
+        <h1>CloudGuard Security Audit Report</h1>
+        <div class="meta">
+          Scan ID: <span class="mono">{{ report.report_metadata.scan_id }}</span> ·
+          Mode: <strong>{{ report.report_metadata.mode_label }}</strong> ·
+          Generated: {{ report.report_metadata.generated_at }}
+        </div>
+        <div class="meta" style="margin-top: 4px;">
+          AWS Account: <span class="mono">{{ report.aws_account.account_id }}</span> ·
+          Partition: <span class="mono">{{ report.aws_account.partition }}</span> ·
+          Caller ARN: <span class="mono">{{ report.aws_account.caller_arn }}</span>
+        </div>
+      </div>
+      <div class="score-box">
+        <div class="card-label">Security Score</div>
+        <div class="score-val">{{ report.security_score.score }}</div>
+        <div class="meta">Grade {{ report.security_score.grade }} / 100</div>
+      </div>
+    </header>
+
+    <h2>1. Executive Summary</h2>
+    <p>{{ report.executive_summary }}</p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-label">Resources Scanned</div>
+        <div class="card-value">{{ report.metrics.resources_scanned }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Failing Findings</div>
+        <div class="card-value">{{ report.metrics.total_findings }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Passed Checks</div>
+        <div class="card-value">{{ report.metrics.passed_checks }}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Unknown / Error</div>
+        <div class="card-value">{{ report.metrics.unknown_checks + report.metrics.error_checks }}</div>
+      </div>
+    </div>
+
+    <h2>2. Audit Scope & Timing</h2>
+    <table>
+      <tr><th>Parameter</th><th>Value</th></tr>
+      <tr><td>AWS Regions</td><td class="mono">{{ report.audit_scope.regions | join(", ") }}</td></tr>
+      <tr><td>AWS Services Audited</td><td>{{ report.audit_scope.services | join(", ") }}</td></tr>
+      <tr><td>Authentication Method</td><td class="mono">{{ report.audit_scope.auth_method }}</td></tr>
+      <tr><td>Started At</td><td class="mono">{{ report.scan_timing.started_at }}</td></tr>
+      <tr><td>Completed At</td><td class="mono">{{ report.scan_timing.completed_at }}</td></tr>
+      <tr><td>Duration</td><td>{{ report.scan_timing.duration_seconds }} seconds</td></tr>
+      <tr><td>Scan Status</td><td>{{ report.scan_timing.status }}</td></tr>
+    </table>
+
+    <h2>3. Severity Distribution</h2>
+    <table>
+      <tr>
+        <th>Critical</th>
+        <th>High</th>
+        <th>Medium</th>
+        <th>Low</th>
+        <th>Informational</th>
+      </tr>
+      <tr>
+        <td><strong>{{ report.severity_distribution.Critical }}</strong></td>
+        <td><strong>{{ report.severity_distribution.High }}</strong></td>
+        <td><strong>{{ report.severity_distribution.Medium }}</strong></td>
+        <td><strong>{{ report.severity_distribution.Low }}</strong></td>
+        <td><strong>{{ report.severity_distribution.Informational }}</strong></td>
+      </tr>
+    </table>
+
+    <h2>4. Prioritized Remediation Roadmap</h2>
+    {% if report.prioritized_remediation %}
+    <table>
+      <tr>
+        <th>Priority</th>
+        <th>Check</th>
+        <th>Service</th>
+        <th>Affected</th>
+        <th>Max Risk</th>
+        <th>Recommended Action</th>
+      </tr>
+      {% for item in report.prioritized_remediation %}
+      <tr>
+        <td><span class="badge sev-{{ item.severity }}">{{ item.severity }}</span></td>
+        <td class="mono">{{ item.check_id }}</td>
+        <td>{{ item.service }}</td>
+        <td>{{ item.affected_count }}</td>
+        <td>{{ item.max_risk_score }}</td>
+        <td>{{ item.recommendation }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p>No failing findings requiring remediation were detected.</p>
+    {% endif %}
+
+    <h2>5. Detailed Security Findings ({{ report.detailed_findings | length }})</h2>
+    {% for f in report.detailed_findings %}
+    {% if f.outcome != "PASS" %}
+    <div class="finding-block">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div>
+          <span class="badge sev-{{ f.severity }}">{{ f.severity }}</span>
+          <span class="badge out-{{ f.outcome }}">{{ f.outcome }}</span>
+          <strong style="margin-left:6px;">{{ f.check_id }} — {{ f.title }}</strong>
+        </div>
+        <div class="meta">Risk Score: <strong>{{ f.risk_score }}</strong>/100 · {{ f.service }} · {{ f.region }}</div>
+      </div>
+      <div class="meta" style="margin:6px 0;">
+        Finding ID: <span class="mono">{{ f.finding_id }}</span> ·
+        Resource: <span class="mono">{{ f.resource_name }}</span> (<span class="mono">{{ f.resource_arn or f.resource_id }}</span>) ·
+        Confidence: {{ f.confidence }} · Exposure: {{ f.exposure_type }}
+      </div>
+      <p style="margin:6px 0;"><strong>Description:</strong> {{ f.description }}</p>
+      <p style="margin:6px 0;"><strong>Business Impact:</strong> {{ f.business_impact }}</p>
+      <p style="margin:6px 0;"><strong>Remediation:</strong> {{ f.remediation }}</p>
+      {% if f.compliance_refs %}
+      <div style="margin:6px 0;">
+        <strong>Compliance Alignment:</strong>
+        <ul>
+          {% for ref in f.compliance_refs %}
+          <li>{{ ref.framework }} — <span class="mono">{{ ref.control }}</span>: {{ ref.title }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+      <h3>Technical Evidence</h3>
+      <pre>{{ f.evidence_json }}</pre>
+    </div>
+    {% endif %}
+    {% endfor %}
+
+    <h2>6. Resource Inventory ({{ report.resource_inventory | length }})</h2>
+    <table>
+      <tr>
+        <th>Service</th>
+        <th>Type</th>
+        <th>Resource ID</th>
+        <th>Name</th>
+        <th>Region</th>
+      </tr>
+      {% for r in report.resource_inventory %}
+      <tr>
+        <td>{{ r.service }}</td>
+        <td>{{ r.resource_type }}</td>
+        <td class="mono">{{ r.resource_id }}</td>
+        <td>{{ r.resource_name }}</td>
+        <td class="mono">{{ r.region }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <h2>7. Compliance Alignment Summary</h2>
+    <p class="meta">{{ report.compliance_disclaimer }}</p>
+    <table>
+      <tr>
+        <th>Framework</th>
+        <th>Control</th>
+        <th>Title</th>
+        <th>Pass</th>
+        <th>Fail</th>
+        <th>Unknown/Error</th>
+      </tr>
+      {% for c in report.compliance_mapping %}
+      <tr>
+        <td>{{ c.framework }}</td>
+        <td class="mono">{{ c.control }}</td>
+        <td>{{ c.title }}</td>
+        <td>{{ c.pass_count }}</td>
+        <td>{{ c.fail_count }}</td>
+        <td>{{ c.unknown_count + c.error_count }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    {% if report.coverage_warnings %}
+    <h2>8. Coverage Warnings</h2>
+    <table>
+      <tr><th>Service</th><th>Region</th><th>Operation</th><th>Code</th><th>Message</th></tr>
+      {% for w in report.coverage_warnings %}
+      <tr>
+        <td>{{ w.service }}</td>
+        <td class="mono">{{ w.region }}</td>
+        <td class="mono">{{ w.operation }}</td>
+        <td class="mono">{{ w.error_code }}</td>
+        <td>{{ w.message }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+
+    <h2>Audit Limitations</h2>
+    <ul>
+      {% for lim in report.audit_limitations %}
+      <li>{{ lim }}</li>
+      {% endfor %}
+    </ul>
+
+    <h2>Conclusion</h2>
+    <p>{{ report.conclusion }}</p>
+
+    <footer>
+      Generated by {{ report.report_metadata.generator }} · Print this page or use your browser's "Save as PDF" option for PDF distribution.
+    </footer>
+  </div>
+</body>
+</html>

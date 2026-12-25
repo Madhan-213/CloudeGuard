@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudGuard · Security overview</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/logo.svg">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="#overview"><img src="/static/logo.svg" width="35" height="38" alt="">CloudGuard</a>
+  <nav aria-label="Main">
+    <span class="caption">Workspace</span>
+    <a href="#overview"><i data-icon="grid"></i>Overview</a>
+    <a href="#findings"><i data-icon="shield"></i>Findings <span id="badge"></span></a>
+    <a href="#history"><i data-icon="history"></i>Audit history</a>
+    <span class="caption">Resources</span>
+    <a href="#guide"><i data-icon="book"></i>Audit guide</a>
+  </nav>
+  <div class="foot"><i data-icon="server"></i><div>Local workspace<small>Read-only auditor</small></div></div>
+</aside>
+<div class="workspace">
+<header>
+  <div class="account"><span class="aws">aws<svg viewBox="0 0 40 10"><path d="M1 1Q18 13 37 2M32 1L38 1L36 6" fill="none" stroke="#ff9800" stroke-width="2" stroke-linecap="round"/></svg></span>
+  <span id="account"></span><span id="mode"></span></div>
+  <div class="region"><i data-icon="globe"></i><span id="region"></span></div>
+</header>
+<main>
+  <div class="headline">
+    <div><h1 id="title">Security overview</h1><div class="subtitle" id="stamp"></div></div>
+    <div class="actions">
+      <div class="export"><button id="export" aria-expanded="false" disabled><i data-icon="download"></i>Export<i data-icon="down"></i></button>
+      <div id="formats" hidden><a id="html">HTML report</a><a id="json">JSON report</a></div></div>
+      <button id="run" class="primary"><i data-icon="play"></i>Run audit</button>
+    </div>
+  </div>
+  <div id="status" role="status" hidden></div>
+  <details id="warnings" hidden><summary></summary><div></div></details>
+  <div id="charts" hidden>
+    <section class="card"><h2>Findings by severity</h2>
+      <div class="breakdown"><div class="ring" id="ring"><div><strong id="total"></strong><small>Findings</small></div></div>
+      <div id="legend"></div></div>
+    </section>
+    <section class="card"><h2>Findings by service</h2><div id="services"></div></section>
+  </div>
+  <section class="card" id="results" hidden>
+    <div class="tools"><h2>Findings <span id="matches"></span></h2>
+      <div class="filters"><label class="search"><i data-icon="search"></i><input type="search" placeholder="Search findings" aria-label="Search findings" id="query"></label>
+      <select id="severity" aria-label="Severity"><option value="">All severities</option></select>
+      <select id="service" aria-label="Service"><option value="">All services</option></select></div>
+    </div>
+    <div class="scroll"><table><thead><tr><th><button id="sort">Severity <i data-icon="arrow"></i></button></th><th>Finding</th><th>Service</th><th>Resource</th><th aria-label="Details"></th></tr></thead>
+    <tbody id="rows"></tbody></table></div>
+    <div class="pager"><span id="range"></span><button id="prev" aria-label="Previous page"><i data-icon="left"></i></button><button id="next" aria-label="Next page"><i data-icon="right"></i></button></div>
+  </section>
+  <section class="card" id="history" hidden><div class="scroll"><table><thead><tr><th>Audit date</th><th>Source</th><th>Account</th><th>Coverage</th><th>Findings</th><th></th></tr></thead><tbody id="audits"></tbody></table></div></section>
+  <section class="card prose" id="guide" hidden>
+    <h2>What CloudGuard checks</h2>
+    <p>CloudGuard reads AWS configuration metadata. It never changes resources. Demo audits use a fixed fictional inventory so you can repeat a walkthrough.</p>
+    <h3>S3 · General purpose buckets</h3><p>Reviews public policy status, broad bucket ACLs, account and bucket Block Public Access settings, and versioning. A public policy is a signal to review access. This audit does not inspect objects or access points.</p>
+    <h3>IAM · Account, users, groups and roles</h3><p>Checks root MFA and access keys, console users without MFA, and inline and attached policies granting all actions or service-wide permissions on all resources. Group grants appear on the group. Conditions lower the priority. Review effective access separately.</p>
+    <h3>EC2 · Selected region</h3><p>Checks public IPv4 and IPv6 ingress for all protocols, all ports or sensitive ports (22, 3389, 1433, 3306, 5432, 6379, 27017, 9200), optional IMDSv2 and unencrypted EBS volumes.</p>
+    <h3>Reviewing results</h3><p>Start with Critical and High findings. Open a row for evidence and a recommended action. Coverage warnings list failed reads. Reports contain every finding in the selected audit, including filtered rows.</p>
+    <h3>Connecting AWS</h3><p>Use a read-only AWS profile and the live launcher described in the README. Audit history stays in the local .data folder. Reports may include AWS identifiers.</p>
+  </section>
+</main>
+</div>
+<dialog id="setup"><form id="config">
+  <div class="row"><h2>Run audit</h2><button type="button" class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+  <p>Choose the inventory for this audit.</p>
+  <label class="choice"><input type="radio" name="source" value="demo" checked><span>Demo environment<small>Sample AWS configuration · No credentials needed</small></span></label>
+  <label class="choice"><input type="radio" name="source" value="aws" disabled><span>Live AWS account<small id="liveHint"></small></span></label>
+  <p>Includes S3, IAM and EC2. Results are saved on this device.</p>
+  <button class="primary" type="submit"><i data-icon="play"></i>Start audit</button>
+</form></dialog>
+<dialog id="detail"><div class="row"><span id="label"></span><button class="close" aria-label="Close"><i data-icon="x"></i></button></div><div id="content"></div></dialog>
+</body></html>

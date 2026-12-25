@@ -1,0 +1,35 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: cloudguard-backend
+    restart: unless-stopped
+    environment:
+      CLOUDGUARD_ENV: ${CLOUDGUARD_ENV:-production}
+      CLOUDGUARD_LOG_LEVEL: ${CLOUDGUARD_LOG_LEVEL:-INFO}
+      CLOUDGUARD_AUTH_ENABLED: ${CLOUDGUARD_AUTH_ENABLED:-true}
+      CLOUDGUARD_API_KEY: ${CLOUDGUARD_API_KEY:-cloudguard-dev-key-change-me}
+      CLOUDGUARD_CORS_ORIGINS: ${CLOUDGUARD_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+    volumes:
+      - cloudguard_data:/app/data
+      - ./reports:/app/reports
+      # Optional: mount host AWS CLI config read-only for profile-based live scans
+      # - ~/.aws:/home/cloudguard/.aws:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: cloudguard-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:3000:80"
+
+volumes:
+  cloudguard_data:

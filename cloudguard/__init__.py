@@ -1,0 +1,1 @@
+"""CloudGuard local audit application."""

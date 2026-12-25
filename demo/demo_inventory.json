@@ -1,0 +1,452 @@
+{
+  "metadata": {
+    "label": "Simulated AWS Demo Environment",
+    "is_simulated": true,
+    "account_id": "123456789012",
+    "arn": "arn:aws:iam::123456789012:role/CloudGuardDemoAuditRole",
+    "partition": "aws",
+    "regions": ["us-east-1", "us-west-2", "ap-south-1"],
+    "note": "Fictional inventory for offline demonstrations. Contains no real AWS resources or credentials."
+  },
+  "s3": {
+    "account_public_access_block": {
+      "BlockPublicAcls": false,
+      "IgnorePublicAcls": false,
+      "BlockPublicPolicy": false,
+      "RestrictPublicBuckets": false
+    },
+    "buckets": [
+      {
+        "name": "acme-prod-customer-exports",
+        "region": "us-east-1",
+        "public_access_block": {
+          "BlockPublicAcls": false,
+          "IgnorePublicAcls": false,
+          "BlockPublicPolicy": false,
+          "RestrictPublicBuckets": false
+        },
+        "policy_is_public": true,
+        "policy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "PublicReadExports",
+              "Effect": "Allow",
+              "Principal": "*",
+              "Action": "s3:GetObject",
+              "Resource": "arn:aws:s3:::acme-prod-customer-exports/*"
+            }
+          ]
+        },
+        "acl_grants": [
+          {"Grantee": {"Type": "Group", "URI": "http://acs.amazonaws.com/groups/global/AllUsers"}, "Permission": "READ"}
+        ],
+        "encryption": null,
+        "versioning": "Suspended",
+        "logging": null
+      },
+      {
+        "name": "acme-finance-invoices-2026",
+        "region": "ap-south-1",
+        "public_access_block": {
+          "BlockPublicAcls": true,
+          "IgnorePublicAcls": true,
+          "BlockPublicPolicy": true,
+          "RestrictPublicBuckets": true
+        },
+        "policy_is_public": false,
+        "policy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "AllowPartnerCrossAccount",
+              "Effect": "Allow",
+              "Principal": {"AWS": "arn:aws:iam::999888777666:root"},
+              "Action": ["s3:GetObject", "s3:ListBucket"],
+              "Resource": [
+                "arn:aws:s3:::acme-finance-invoices-2026",
+                "arn:aws:s3:::acme-finance-invoices-2026/*"
+              ]
+            },
+            {
+              "Sid": "DenyInsecureTransport",
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "s3:*",
+              "Resource": [
+                "arn:aws:s3:::acme-finance-invoices-2026",
+                "arn:aws:s3:::acme-finance-invoices-2026/*"
+              ],
+              "Condition": {"Bool": {"aws:SecureTransport": "false"}}
+            }
+          ]
+        },
+        "acl_grants": [],
+        "encryption": {"SSEAlgorithm": "aws:kms", "KMSMasterKeyID": "arn:aws:kms:ap-south-1:123456789012:key/11111111-aaaa-bbbb-cccc-000000000001"},
+        "versioning": "Enabled",
+        "logging": {"TargetBucket": "acme-central-access-logs", "TargetPrefix": "finance/"}
+      },
+      {
+        "name": "acme-app-static-assets",
+        "region": "us-west-2",
+        "public_access_block": {
+          "BlockPublicAcls": true,
+          "IgnorePublicAcls": true,
+          "BlockPublicPolicy": false,
+          "RestrictPublicBuckets": false
+        },
+        "policy_is_public": false,
+        "policy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "AllowAccountRead",
+              "Effect": "Allow",
+              "Principal": {"AWS": "arn:aws:iam::123456789012:root"},
+              "Action": "s3:GetObject",
+              "Resource": "arn:aws:s3:::acme-app-static-assets/*"
+            }
+          ]
+        },
+        "acl_grants": [],
+        "encryption": {"SSEAlgorithm": "AES256"},
+        "versioning": "Disabled",
+        "logging": null
+      }
+    ]
+  },
+  "ec2": {
+    "regions": {
+      "us-east-1": {
+        "vpcs": [{"VpcId": "vpc-0a1b2c3d4e5f00001"}],
+        "subnets": [
+          {"SubnetId": "subnet-pub-001", "VpcId": "vpc-0a1b2c3d4e5f00001", "MapPublicIpOnLaunch": true},
+          {"SubnetId": "subnet-priv-002", "VpcId": "vpc-0a1b2c3d4e5f00001", "MapPublicIpOnLaunch": false}
+        ],
+        "route_tables": [
+          {
+            "RouteTableId": "rtb-pub-001",
+            "VpcId": "vpc-0a1b2c3d4e5f00001",
+            "Associations": [{"SubnetId": "subnet-pub-001"}],
+            "Routes": [{"DestinationCidrBlock": "0.0.0.0/0", "GatewayId": "igw-0123456789abcdef0"}]
+          },
+          {
+            "RouteTableId": "rtb-priv-002",
+            "VpcId": "vpc-0a1b2c3d4e5f00001",
+            "Associations": [{"SubnetId": "subnet-priv-002"}],
+            "Routes": [{"DestinationCidrBlock": "0.0.0.0/0", "NatGatewayId": "nat-0123456789abcdef0"}]
+          }
+        ],
+        "security_groups": [
+          {
+            "GroupId": "sg-0100webpublic",
+            "GroupName": "prod-web-ssh-open",
+            "Description": "Temporary admin SSH and HTTPS access",
+            "VpcId": "vpc-0a1b2c3d4e5f00001",
+            "IpPermissions": [
+              {"IpProtocol": "tcp", "FromPort": 22, "ToPort": 22, "IpRanges": [{"CidrIp": "0.0.0.0/0"}], "Ipv6Ranges": [{"CidrIpv6": "::/0"}]},
+              {"IpProtocol": "tcp", "FromPort": 443, "ToPort": 443, "IpRanges": [{"CidrIp": "0.0.0.0/0"}], "Ipv6Ranges": []}
+            ]
+          },
+          {
+            "GroupId": "sg-0200legacyall",
+            "GroupName": "legacy-allow-all",
+            "Description": "Unrestricted legacy SG (unattached)",
+            "VpcId": "vpc-0a1b2c3d4e5f00001",
+            "IpPermissions": [
+              {"IpProtocol": "-1", "IpRanges": [{"CidrIp": "0.0.0.0/0"}], "Ipv6Ranges": []}
+            ]
+          },
+          {
+            "GroupId": "sg-0300dbexposed",
+            "GroupName": "analytics-postgres-sg",
+            "Description": "Analytics database access",
+            "VpcId": "vpc-0a1b2c3d4e5f00001",
+            "IpPermissions": [
+              {"IpProtocol": "tcp", "FromPort": 5432, "ToPort": 5432, "IpRanges": [{"CidrIp": "0.0.0.0/0"}], "Ipv6Ranges": []}
+            ]
+          }
+        ],
+        "instances": [
+          {
+            "InstanceId": "i-0abc1234567890001",
+            "Name": "prod-web-bastion-01",
+            "State": "running",
+            "SubnetId": "subnet-pub-001",
+            "VpcId": "vpc-0a1b2c3d4e5f00001",
+            "PublicIpAddress": "54.210.88.14",
+            "SecurityGroups": [{"GroupId": "sg-0100webpublic"}],
+            "MetadataOptions": {"HttpEndpoint": "enabled", "HttpTokens": "optional"}
+          },
+          {
+            "InstanceId": "i-0abc1234567890002",
+            "Name": "internal-worker-02",
+            "State": "running",
+            "SubnetId": "subnet-priv-002",
+            "VpcId": "vpc-0a1b2c3d4e5f00001",
+            "PublicIpAddress": null,
+            "SecurityGroups": [{"GroupId": "sg-0300dbexposed"}],
+            "MetadataOptions": {"HttpEndpoint": "enabled", "HttpTokens": "required"}
+          }
+        ],
+        "volumes": [
+          {"VolumeId": "vol-001122334455aa01", "Encrypted": false, "Size": 100, "State": "in-use"},
+          {"VolumeId": "vol-001122334455aa02", "Encrypted": true, "Size": 50, "State": "in-use"}
+        ],
+        "snapshots": [
+          {"SnapshotId": "snap-0987654321fedcba1", "Encrypted": false, "Public": true, "Description": "Legacy DB backup snapshot"},
+          {"SnapshotId": "snap-0987654321fedcba2", "Encrypted": true, "Public": false, "Description": "Encrypted nightly backup"}
+        ]
+      },
+      "us-west-2": {
+        "vpcs": [{"VpcId": "vpc-0a1b2c3d4e5f00002"}],
+        "subnets": [
+          {"SubnetId": "subnet-west-pub-01", "VpcId": "vpc-0a1b2c3d4e5f00002", "MapPublicIpOnLaunch": true}
+        ],
+        "route_tables": [
+          {
+            "RouteTableId": "rtb-west-01",
+            "VpcId": "vpc-0a1b2c3d4e5f00002",
+            "Associations": [{"SubnetId": "subnet-west-pub-01"}],
+            "Routes": [{"DestinationCidrBlock": "0.0.0.0/0", "GatewayId": "igw-west-01"}]
+          }
+        ],
+        "security_groups": [
+          {
+            "GroupId": "sg-0400rdpopen",
+            "GroupName": "windows-jumpbox-rdp",
+            "Description": "RDP access for Windows jumpbox",
+            "VpcId": "vpc-0a1b2c3d4e5f00002",
+            "IpPermissions": [
+              {"IpProtocol": "tcp", "FromPort": 3389, "ToPort": 3389, "IpRanges": [{"CidrIp": "0.0.0.0/0"}], "Ipv6Ranges": []}
+            ]
+          }
+        ],
+        "instances": [
+          {
+            "InstanceId": "i-0west123456789001",
+            "Name": "win-jumpbox-west",
+            "State": "running",
+            "SubnetId": "subnet-west-pub-01",
+            "VpcId": "vpc-0a1b2c3d4e5f00002",
+            "PublicIpAddress": "35.80.12.99",
+            "SecurityGroups": [{"GroupId": "sg-0400rdpopen"}],
+            "MetadataOptions": {"HttpEndpoint": "enabled", "HttpTokens": "required"}
+          }
+        ],
+        "volumes": [
+          {"VolumeId": "vol-west-encrypted-01", "Encrypted": true, "Size": 80, "State": "in-use"}
+        ],
+        "snapshots": []
+      },
+      "ap-south-1": {
+        "vpcs": [{"VpcId": "vpc-0a1b2c3d4e5f00003"}],
+        "subnets": [
+          {"SubnetId": "subnet-ap-priv-01", "VpcId": "vpc-0a1b2c3d4e5f00003", "MapPublicIpOnLaunch": false}
+        ],
+        "route_tables": [],
+        "security_groups": [
+          {
+            "GroupId": "sg-0500internal",
+            "GroupName": "mumbai-app-internal",
+            "Description": "Internal HTTPS only",
+            "VpcId": "vpc-0a1b2c3d4e5f00003",
+            "IpPermissions": [
+              {"IpProtocol": "tcp", "FromPort": 443, "ToPort": 443, "IpRanges": [{"CidrIp": "10.20.0.0/16"}], "Ipv6Ranges": []}
+            ]
+          }
+        ],
+        "instances": [],
+        "volumes": [
+          {"VolumeId": "vol-ap-encrypted-01", "Encrypted": true, "Size": 40, "State": "available"}
+        ],
+        "snapshots": []
+      }
+    }
+  },
+  "iam": {
+    "account_summary": {
+      "AccountMFAEnabled": 0,
+      "AccountAccessKeysPresent": 1
+    },
+    "password_policy": {
+      "MinimumPasswordLength": 8,
+      "RequireSymbols": false,
+      "RequireNumbers": true,
+      "RequireUppercaseCharacters": true,
+      "RequireLowercaseCharacters": true,
+      "PasswordReusePrevention": 2,
+      "MaxPasswordAge": 0
+    },
+    "users": [
+      {
+        "UserName": "alice-admin",
+        "Arn": "arn:aws:iam::123456789012:user/alice-admin",
+        "HasConsolePassword": true,
+        "MfaDevices": [],
+        "LastActivityDaysAgo": 2,
+        "AccessKeys": [
+          {"AccessKeyId": "AKIAIOSFODNN7EXAMPLE", "Status": "Active", "AgeDays": 185, "LastUsedDaysAgo": 1}
+        ],
+        "AttachedPolicies": [
+          {"PolicyName": "AdministratorAccess", "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess", "Document": {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*"}]}}
+        ],
+        "InlinePolicies": [],
+        "Groups": ["admins"]
+      },
+      {
+        "UserName": "legacy-ci-bot",
+        "Arn": "arn:aws:iam::123456789012:user/legacy-ci-bot",
+        "HasConsolePassword": false,
+        "MfaDevices": [],
+        "LastActivityDaysAgo": 140,
+        "AccessKeys": [
+          {"AccessKeyId": "AKIAEXAMPLEINACT0002", "Status": "Inactive", "AgeDays": 220, "LastUsedDaysAgo": 140}
+        ],
+        "AttachedPolicies": [],
+        "InlinePolicies": [
+          {
+            "PolicyName": "DeployWithPassRole",
+            "Document": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {"Effect": "Allow", "Action": ["iam:PassRole", "ec2:RunInstances", "iam:AttachUserPolicy"], "Resource": "*"},
+                {"Effect": "Allow", "Action": "s3:*", "Resource": "*", "Condition": {"IpAddress": {"aws:SourceIp": "10.0.0.0/8"}}}
+              ]
+            }
+          }
+        ],
+        "Groups": []
+      },
+      {
+        "UserName": "bob-readonly",
+        "Arn": "arn:aws:iam::123456789012:user/bob-readonly",
+        "HasConsolePassword": true,
+        "MfaDevices": [{"SerialNumber": "arn:aws:iam::123456789012:mfa/bob-readonly"}],
+        "LastActivityDaysAgo": 1,
+        "AccessKeys": [],
+        "AttachedPolicies": [
+          {"PolicyName": "ReadOnlyAccess", "PolicyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess", "Document": {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": ["s3:Get*", "s3:List*"], "Resource": "*"}]}}
+        ],
+        "InlinePolicies": [],
+        "Groups": []
+      }
+    ],
+    "groups": [
+      {
+        "GroupName": "admins",
+        "Arn": "arn:aws:iam::123456789012:group/admins",
+        "AttachedPolicies": [
+          {"PolicyName": "PowerUserAccess", "PolicyArn": "arn:aws:iam::aws:policy/PowerUserAccess", "Document": {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "NotAction": "iam:*", "Resource": "*"}]}}
+        ],
+        "InlinePolicies": []
+      }
+    ],
+    "roles": [
+      {
+        "RoleName": "ExternalVendorAuditRole",
+        "Arn": "arn:aws:iam::123456789012:role/ExternalVendorAuditRole",
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {"AWS": "arn:aws:iam::444555666777:root"},
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "AttachedPolicies": [
+          {"PolicyName": "SecurityAudit", "PolicyArn": "arn:aws:iam::aws:policy/SecurityAudit", "Document": {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "iam:Get*", "Resource": "*"}]}}
+        ],
+        "InlinePolicies": []
+      },
+      {
+        "RoleName": "UnsafeWildcardTrustRole",
+        "Arn": "arn:aws:iam::123456789012:role/UnsafeWildcardTrustRole",
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": "*",
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "AttachedPolicies": [],
+        "InlinePolicies": []
+      }
+    ]
+  },
+  "optional_services": {
+    "cloudtrail": {
+      "trails": [
+        {"Name": "org-primary-trail", "TrailARN": "arn:aws:cloudtrail:us-east-1:123456789012:trail/org-primary-trail", "IsMultiRegionTrail": false, "LogFileValidationEnabled": false, "IsLogging": true, "HomeRegion": "us-east-1"}
+      ]
+    },
+    "guardduty": {
+      "regions": {
+        "us-east-1": {"enabled": true, "detector_id": "gd-det-useast1"},
+        "us-west-2": {"enabled": false, "detector_id": null},
+        "ap-south-1": {"enabled": false, "detector_id": null}
+      }
+    },
+    "config": {
+      "regions": {
+        "us-east-1": {"recording": true, "recorder_name": "default"},
+        "us-west-2": {"recording": false, "recorder_name": null},
+        "ap-south-1": {"recording": false, "recorder_name": null}
+      }
+    },
+    "securityhub": {
+      "regions": {
+        "us-east-1": {"enabled": true},
+        "us-west-2": {"enabled": false},
+        "ap-south-1": {"enabled": false}
+      }
+    },
+    "rds": {
+      "instances": [
+        {
+          "DBInstanceIdentifier": "acme-orders-prod-db",
+          "DBInstanceArn": "arn:aws:rds:us-east-1:123456789012:db:acme-orders-prod-db",
+          "Region": "us-east-1",
+          "Engine": "postgres",
+          "StorageEncrypted": false,
+          "PubliclyAccessible": true
+        },
+        {
+          "DBInstanceIdentifier": "acme-analytics-private",
+          "DBInstanceArn": "arn:aws:rds:ap-south-1:123456789012:db:acme-analytics-private",
+          "Region": "ap-south-1",
+          "Engine": "mysql",
+          "StorageEncrypted": true,
+          "PubliclyAccessible": false
+        }
+      ]
+    },
+    "kms": {
+      "keys": [
+        {
+          "KeyId": "11111111-aaaa-bbbb-cccc-000000000001",
+          "Arn": "arn:aws:kms:ap-south-1:123456789012:key/11111111-aaaa-bbbb-cccc-000000000001",
+          "Region": "ap-south-1",
+          "KeyManager": "CUSTOMER",
+          "KeySpec": "SYMMETRIC_DEFAULT",
+          "KeyState": "Enabled",
+          "RotationEnabled": true
+        },
+        {
+          "KeyId": "22222222-dddd-eeee-ffff-000000000002",
+          "Arn": "arn:aws:kms:us-east-1:123456789012:key/22222222-dddd-eeee-ffff-000000000002",
+          "Region": "us-east-1",
+          "KeyManager": "CUSTOMER",
+          "KeySpec": "SYMMETRIC_DEFAULT",
+          "KeyState": "Enabled",
+          "RotationEnabled": false
+        }
+      ]
+    }
+  }
+}

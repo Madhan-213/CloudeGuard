@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment & Secrets
+.env
+.env.local
+*.pem
+*.key
+.aws/
+
+# Databases & Runtime Data
+.data/
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+npm-debug.log*
+
+# Generated Reports (keep sample files intentionally tracked if desired)
+reports/live-*.html
+reports/live-*.json
+reports/scan-*.html
+reports/scan-*.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*
